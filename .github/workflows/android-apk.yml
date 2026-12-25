@@ -58,7 +58,10 @@ jobs:
         if: failure()
         run: |
           if [ -f /tmp/khata-android-build.log ]; then
-            tail -120 /tmp/khata-android-build.log | sed 's/%/%25/g; s/^/::error::/'
+            {
+              echo '--- KEY BUILD ERRORS ---'
+              grep -i -E -B4 -A12 'what went wrong|could not|exception|caused by|sdk|failed|error' /tmp/khata-android-build.log | head -180 || true
+            } | sed 's/%/%25/g; s/^/::error::/'
           fi
 
       - name: Upload APK artifact
