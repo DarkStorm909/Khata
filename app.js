@@ -20,8 +20,6 @@
       title: "Khata — Crop Price Calculator (Pakistan)",
       description: "Khata — a simple crop price calculator for popular crops in Pakistan. Calculate crop prices by weight in PKR.",
       language: "Language",
-      english: "English",
-      urdu: "Urdu",
       invalid: "Please enter a valid crop, weight and rate first.",
       clearConfirm: "Clear all items from the Khata?",
       remove: "Remove"
@@ -30,8 +28,6 @@
       title: "کھاتہ — فصل کی قیمت کا کیلکولیٹر (پاکستان)",
       description: "کھاتہ — پاکستان میں فصلوں کی قیمت کا آسان کیلکولیٹر۔ وزن کے مطابق فصل کی قیمت پاکستانی روپوں میں معلوم کریں۔",
       language: "زبان",
-      english: "انگریزی",
-      urdu: "اردو",
       invalid: "پہلے درست فصل، وزن اور ریٹ درج کریں۔",
       clearConfirm: "کیا آپ کھاتے سے تمام چیزیں صاف کرنا چاہتے ہیں؟",
       remove: "ہٹائیں"
@@ -381,9 +377,8 @@
       const active = lang === state.language;
       button.classList.toggle("active", active);
       button.setAttribute("aria-selected", active ? "true" : "false");
-      button.textContent = lang === "en" ? text.english : text.urdu;
-      // Both button labels use the language of the currently visible section.
-      button.lang = state.language;
+      // Labels and positions are fixed in the HTML: English stays English,
+      // and the second button always displays اردو. Do not rewrite them here.
     });
   }
 

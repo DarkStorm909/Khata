@@ -38,33 +38,37 @@ html, body {
   top: 0;
   z-index: 10;
   display: flex;
-  gap: 12px;
+  flex-direction: row;
+  direction: ltr;
+  gap: 8px;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 12px;
+  padding: 8px 12px;
   background: rgba(244, 248, 244, 0.98);
   border-bottom: 2px solid var(--line);
   backdrop-filter: blur(8px);
 }
 .language-button {
   flex: 1;
-  min-height: 88px;
-  border: 3px solid var(--green-700);
+  min-height: 56px;
+  border: 2px solid var(--green-700);
   background: var(--card);
   color: var(--green-700);
-  padding: 16px 12px;
-  border-radius: 18px;
-  font-size: clamp(1.25rem, 4vw, 1.65rem);
-  font-weight: 800;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 1.05rem;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.15s ease;
 }
+.language-button[data-language="en"] { order: 1; }
+.language-button[data-language="ur"] { order: 2; }
 .language-button.active {
   background: var(--green-700);
   color: #fff;
   border-color: var(--green-900);
-  box-shadow: 0 4px 0 var(--green-900);
+  box-shadow: 0 2px 0 var(--green-900);
 }
 .language-button[data-language="ur"] { font-family: "Noto Naskh Urdu", "Jameel Noori Nastaleeq", serif; }
 
