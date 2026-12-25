@@ -405,6 +405,8 @@
 
   // --- Navigation and language --------------------------------------------
   function switchView(view) {
+    // Older cached pages had a separate Cut tab; keep that link working.
+    if (view === "cut") view = "calc";
     state.view = view;
     Object.keys(sections).forEach((lang) => {
       const section = sections[lang];

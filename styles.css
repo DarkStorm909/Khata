@@ -188,6 +188,8 @@ input[type="number"] { direction: ltr; }
 .hint { font-size: 0.78rem; color: var(--muted); margin: 0; }
 .section-title { margin: 0 0 8px; font-size: 1.25rem; }
 .cut-description { margin-bottom: 16px; }
+.cut-divider { border: 0; border-top: 2px dashed var(--line); margin: 24px 0; }
+.cut-card { border-top: 3px solid var(--green-100); }
 .cut-stats {
   display: flex;
   gap: 12px;
@@ -313,8 +315,8 @@ input[type="number"] { direction: ltr; }
 @media (max-width: 420px) {
   .result-amount { font-size: 2rem; }
   .app-header h1 { font-size: 1.3rem; }
-  .tabs { gap: 6px; }
-  .tab { min-height: 64px; padding: 10px 4px; gap: 4px; font-size: 0.82rem; overflow-wrap: anywhere; }
+  .tabs { gap: 8px; }
+  .tab { min-height: 64px; padding: 10px 8px; gap: 6px; font-size: 0.95rem; }
   .cut-stats { gap: 8px; }
   .cut-stat { padding: 8px 4px; }
 }
