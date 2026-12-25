@@ -8,6 +8,12 @@ add another record — all in Pakistani Rupees (Rs).
 ## Features
 - 🌐 **English and Urdu sections** — use the buttons at the top to switch between a
   full English interface and a full Urdu interface. Urdu is right-to-left.
+- ⚙️ **Settings / ترتیبات** — fix a rate for every crop in **per Kg** or **per Maund**.
+  Choosing a crop uses its saved rate. Rates are stored locally on the device under
+  `khata.crop-rates.v1`; existing Khata entries and their totals never change.
+- 📋 **Custom selectors** — large, touch-friendly crop and unit pickers use crop icons,
+  clear selected indicators, keyboard navigation, and a right-to-left Urdu layout instead
+  of the phone's basic dropdown menu.
 - 📒 **Khata / کھاتا home** — the default view shows all saved Khata details, per-item
   amounts, and the grand total. **Add Khata / کھاتا شامل کریں** opens **Calculation / حساب**.
 - 🎤 **Optional voice notes** — record a calculation before saving, or add audio to an
@@ -38,8 +44,9 @@ add another record — all in Pakistani Rupees (Rs).
 Wheat (گندم), Rice (چاول), Sugarcane (گنّا), Cotton (کپاس), Maize (مکئی),
 Barley (جو), Mustard (سرسوں), and Sunflower (سورج مکھی).
 
-> Default rates are **illustrative** market estimates. Edit the rate in the app to
-> match today’s mandi/market price. `1 Maund = 40 kg`, `1 Ton = 1000 kg`.
+> Default rates are **illustrative** market estimates. Use **Settings / ترتیبات** to fix
+> each crop’s rate, or edit the rate in an individual calculation. `1 Maund = 40 kg`,
+> `1 Ton = 1000 kg`.
 
 ## Run locally
 ```bash

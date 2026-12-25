@@ -20,12 +20,17 @@
     <!-- ===================== FULL ENGLISH SECTION ===================== -->
     <section id="english-section" class="language-section" lang="en" dir="ltr">
       <header class="app-header">
-        <div class="brand">
-          <span class="brand-logo">🌾</span>
-          <div>
-            <h1>Khata</h1>
-            <p class="tagline">Crop Price Calculator · Pakistan</p>
+        <div class="header-row">
+          <div class="brand">
+            <span class="brand-logo">🌾</span>
+            <div>
+              <h1>Khata</h1>
+              <p class="tagline">Crop Price Calculator · Pakistan</p>
+            </div>
           </div>
+          <button class="settings-button" type="button" data-action="open-settings" aria-haspopup="dialog">
+            <span aria-hidden="true">⚙️</span><span>Settings</span>
+          </button>
         </div>
       </header>
 
@@ -38,24 +43,24 @@
 
       <section class="view" data-panel="calc" role="tabpanel" hidden>
         <div class="card">
-          <label class="field">
+          <div class="field">
             <span class="label">Crop</span>
-            <select class="control" data-role="crop"></select>
-          </label>
+            <select class="control" data-role="crop" data-custom-select aria-label="Crop"></select>
+          </div>
 
           <div class="row">
             <label class="field grow">
               <span class="label">Weight</span>
               <input class="control" data-role="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" />
             </label>
-            <label class="field">
+            <div class="field">
               <span class="label">Unit</span>
-              <select class="control" data-role="weight-unit">
+              <select class="control" data-role="weight-unit" data-custom-select aria-label="Unit">
                 <option value="kg">Kg</option>
                 <option value="maund" selected>Maund (40 kg)</option>
                 <option value="ton">Ton (1000 kg)</option>
               </select>
-            </label>
+            </div>
           </div>
 
           <div class="row">
@@ -63,13 +68,13 @@
               <span class="label">Rate</span>
               <input class="control" data-role="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 3900" />
             </label>
-            <label class="field">
+            <div class="field">
               <span class="label">Per</span>
-              <select class="control" data-role="rate-unit">
+              <select class="control" data-role="rate-unit" data-custom-select aria-label="Rate unit">
                 <option value="maund" selected>per Maund</option>
                 <option value="kg">per Kg</option>
               </select>
-            </label>
+            </div>
           </div>
 
           <p class="hint" data-role="rate-hint"></p>
@@ -79,14 +84,14 @@
               <span class="label">Cut (Rs)</span>
               <input class="control" data-role="cut-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 15" />
             </label>
-            <label class="field">
+            <div class="field">
               <span class="label">Cut per</span>
-              <select class="control" data-role="cut-per">
+              <select class="control" data-role="cut-per" data-custom-select aria-label="Cut unit">
                 <option value="kg" selected>per Kg</option>
                 <option value="maund">per Maund</option>
                 <option value="ton">per Ton</option>
               </select>
-            </label>
+            </div>
           </div>
           <p class="hint">Cut is deducted from the price. Example: Rs 15 per kg or Rs 300 per Maund. Leave blank for no cut.</p>
         </div>
@@ -157,9 +162,9 @@
       </section>
 
       <footer class="app-footer">
-        <p>Rates shown are <b>illustrative defaults</b> — edit them to match today’s mandi/market price. Prices in Pakistani Rupees (Rs).</p>
+        <p>Rates are <b>illustrative defaults</b>. Open <b>Settings</b> to fix a rate for each crop. Saved Khata entries never change. Prices are in Pakistani Rupees (Rs).</p>
         <details>
-          <summary>Default rate guide (per Maund)</summary>
+          <summary>Rate guide</summary>
           <div data-role="rate-guide" class="rate-guide"></div>
         </details>
       </footer>
@@ -168,12 +173,17 @@
     <!-- ===================== FULL URDU SECTION ===================== -->
     <section id="urdu-section" class="language-section" lang="ur" dir="rtl" hidden>
       <header class="app-header">
-        <div class="brand">
-          <span class="brand-logo">🌾</span>
-          <div>
-            <h1>کھاتا</h1>
-            <p class="tagline">فصل کی قیمت کا کیلکولیٹر · پاکستان</p>
+        <div class="header-row">
+          <div class="brand">
+            <span class="brand-logo">🌾</span>
+            <div>
+              <h1>کھاتا</h1>
+              <p class="tagline">فصل کی قیمت کا کیلکولیٹر · پاکستان</p>
+            </div>
           </div>
+          <button class="settings-button" type="button" data-action="open-settings" aria-haspopup="dialog">
+            <span aria-hidden="true">⚙️</span><span>ترتیبات</span>
+          </button>
         </div>
       </header>
 
@@ -186,24 +196,24 @@
 
       <section class="view" data-panel="calc" role="tabpanel" hidden>
         <div class="card">
-          <label class="field">
+          <div class="field">
             <span class="label">فصل</span>
-            <select class="control" data-role="crop"></select>
-          </label>
+            <select class="control" data-role="crop" data-custom-select aria-label="فصل"></select>
+          </div>
 
           <div class="row">
             <label class="field grow">
               <span class="label">وزن</span>
               <input class="control" data-role="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 50" />
             </label>
-            <label class="field">
+            <div class="field">
               <span class="label">یونٹ</span>
-              <select class="control" data-role="weight-unit">
+              <select class="control" data-role="weight-unit" data-custom-select aria-label="یونٹ">
                 <option value="kg">کلوگرام</option>
                 <option value="maund" selected>من (40 کلوگرام)</option>
                 <option value="ton">ٹن (1000 کلوگرام)</option>
               </select>
-            </label>
+            </div>
           </div>
 
           <div class="row">
@@ -211,13 +221,13 @@
               <span class="label">ریٹ</span>
               <input class="control" data-role="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 3900" />
             </label>
-            <label class="field">
+            <div class="field">
               <span class="label">فی</span>
-              <select class="control" data-role="rate-unit">
+              <select class="control" data-role="rate-unit" data-custom-select aria-label="ریٹ کا یونٹ">
                 <option value="maund" selected>فی من</option>
                 <option value="kg">فی کلوگرام</option>
               </select>
-            </label>
+            </div>
           </div>
 
           <p class="hint" data-role="rate-hint"></p>
@@ -227,14 +237,14 @@
               <span class="label">کاٹ (روپے)</span>
               <input class="control" data-role="cut-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 15" />
             </label>
-            <label class="field">
+            <div class="field">
               <span class="label">کاٹ فی</span>
-              <select class="control" data-role="cut-per">
+              <select class="control" data-role="cut-per" data-custom-select aria-label="کاٹ کا یونٹ">
                 <option value="kg" selected>فی کلوگرام</option>
                 <option value="maund">فی من</option>
                 <option value="ton">فی ٹن</option>
               </select>
-            </label>
+            </div>
           </div>
           <p class="hint">کاٹ قیمت سے منہا ہوتا ہے۔ مثال: 15 روپے فی کلوگرام یا 300 روپے فی من۔ ضرورت نہ ہو تو خالی چھوڑ دیں۔</p>
         </div>
@@ -305,14 +315,48 @@
       </section>
 
       <footer class="app-footer">
-        <p>دکھائے گئے ریٹ <b>صرف مثال کے طور پر</b> ہیں — انہیں آج کے منڈی/مارکیٹ ریٹ کے مطابق تبدیل کریں۔ قیمتیں پاکستانی روپوں میں ہیں۔</p>
+        <p>دکھائے گئے ریٹ <b>صرف مثال کے طور پر</b> ہیں۔ ہر فصل کا طے شدہ ریٹ <b>ترتیبات</b> میں محفوظ کریں؛ محفوظ کھاتا کے اندراجات تبدیل نہیں ہوں گے۔ قیمتیں پاکستانی روپوں میں ہیں۔</p>
         <details>
-          <summary>ڈیفالٹ ریٹ گائیڈ (فی من)</summary>
+          <summary>ریٹ گائیڈ</summary>
           <div data-role="rate-guide" class="rate-guide"></div>
         </details>
       </footer>
     </section>
   </main>
+
+  <!-- Custom touch-friendly pickers replace the basic native dropdown UI. -->
+  <dialog id="crop-picker" class="picker-dialog" aria-labelledby="crop-picker-title">
+    <div class="picker-shell">
+      <div class="picker-header">
+        <div>
+          <p class="picker-kicker">Khata</p>
+          <h2 id="crop-picker-title" data-role="picker-title">Choose crop</h2>
+        </div>
+        <button class="dialog-close" type="button" data-action="close-picker" aria-label="Close">✕</button>
+      </div>
+      <p class="picker-hint" data-role="picker-hint"></p>
+      <div class="picker-list" data-role="picker-list" role="listbox"></div>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-shell">
+      <div class="settings-header">
+        <div>
+          <p class="picker-kicker">Khata</p>
+          <h2 id="settings-title" data-role="settings-title">Crop price settings</h2>
+        </div>
+        <button class="dialog-close" type="button" data-action="close-settings" aria-label="Close settings">✕</button>
+      </div>
+      <p class="settings-description" data-role="settings-description"></p>
+      <div class="settings-list" data-role="settings-list"></div>
+      <p class="settings-status" data-role="settings-status" aria-live="polite"></p>
+      <div class="settings-actions">
+        <button class="btn btn-ghost" type="button" data-action="cancel-settings">Cancel</button>
+        <button class="btn btn-primary" type="button" data-action="save-settings">Save settings</button>
+      </div>
+    </div>
+  </dialog>
 
   <dialog id="delete-confirmation" class="confirm-dialog" aria-labelledby="delete-confirmation-title" aria-describedby="delete-confirmation-message">
     <div class="confirm-dialog-body">

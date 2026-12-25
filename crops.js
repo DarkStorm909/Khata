@@ -2,8 +2,9 @@
  * Crop data for the Khata crop price calculator.
  *
  * `ratePerMaund` holds an ILLUSTRATIVE default market rate (Pakistani Rupees
- * per 40 kg maund). Real mandi prices change daily — users edit the rate in
- * the UI, but these defaults make the app usable out of the box.
+ * per 40 kg maund). Real mandi prices change daily — users can fix rates for
+ * each crop in Settings, or edit the rate in the UI. These defaults make the
+ * app usable out of the box.
  *
  * 1 Maund (من) = 40 kg, 1 Ton = 1000 kg  (Pakistan standard).
  */

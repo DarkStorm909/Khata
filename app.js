@@ -8,6 +8,7 @@
   const KG_PER = { kg: 1, maund: 40, ton: 1000 };
   const STORAGE_KEY = "khata.items.v1";
   const DELETED_STORAGE_KEY = "khata.deleted.v1";
+  const CROP_RATES_KEY = "khata.crop-rates.v1";
   const LANGUAGE_KEY = "khata.language.v1";
   const DAY_MS = 24 * 60 * 60 * 1000;
   const RETENTION_MS = 30 * DAY_MS;
@@ -19,6 +20,8 @@
     ur: document.querySelector("#urdu-section")
   };
   const deleteDialog = document.querySelector("#delete-confirmation");
+  const cropPicker = document.querySelector("#crop-picker");
+  const settingsDialog = document.querySelector("#settings-dialog");
 
   const TEXT = {
     en: {
@@ -50,7 +53,23 @@
       recordingStarting: "Requesting microphone access…",
       recordingActive: "Recording… tap Stop when finished.",
       recordingForItem: "Recording for this Khata entry…",
-      recordingReady: "Recording ready. Save Khata to store it with this entry."
+      recordingReady: "Recording ready. Save Khata to store it with this entry.",
+      chooseCrop: "Choose crop",
+      chooseOption: "Choose an option",
+      pickerHint: "Tap an option. Your selection is used for this calculation.",
+      close: "Close",
+      settings: "Settings",
+      settingsTitle: "Crop price settings",
+      settingsDescription: "Fix a rate for each crop. Choosing that crop will use this rate. Existing Khata entries stay unchanged.",
+      settingsRate: "Rate",
+      settingsSaved: "Settings saved.",
+      settingsInvalid: "Enter a valid rate (0 or more) for every crop.",
+      perKg: "per Kg",
+      perMaund: "per Maund",
+      saveSettings: "Save settings",
+      fixedRate: "Saved fixed rate",
+      suggestedRate: "Suggested market rate",
+      rateUnit: "Rate unit"
     },
     ur: {
       title: "کھاتا — فصل کی قیمت کا کیلکولیٹر (پاکستان)",
@@ -81,7 +100,23 @@
       recordingStarting: "مائیکروفون تک رسائی مانگی جا رہی ہے…",
       recordingActive: "ریکارڈنگ جاری ہے… مکمل ہونے پر روکیں۔",
       recordingForItem: "اس کھاتے کے لیے ریکارڈنگ جاری ہے…",
-      recordingReady: "ریکارڈنگ تیار ہے۔ کھاتا محفوظ کرتے وقت یہ اس کے ساتھ محفوظ ہوگی۔"
+      recordingReady: "ریکارڈنگ تیار ہے۔ کھاتا محفوظ کرتے وقت یہ اس کے ساتھ محفوظ ہوگی۔",
+      chooseCrop: "فصل منتخب کریں",
+      chooseOption: "کوئی اختیار منتخب کریں",
+      pickerHint: "انتخاب کرنے کے لیے اختیار دبائیں۔ یہ انتخاب اسی حساب کے لیے رہے گا۔",
+      close: "بند کریں",
+      settings: "ترتیبات",
+      settingsTitle: "فصل کی قیمتوں کی ترتیبات",
+      settingsDescription: "ہر فصل کے لیے طے شدہ ریٹ محفوظ کریں۔ وہ فصل منتخب کرنے پر یہی ریٹ استعمال ہوگا۔ محفوظ کھاتا کے اندراجات تبدیل نہیں ہوں گے۔",
+      settingsRate: "ریٹ",
+      settingsSaved: "ترتیبات محفوظ ہو گئیں۔",
+      settingsInvalid: "ہر فصل کے لیے 0 یا اس سے زیادہ درست ریٹ درج کریں۔",
+      perKg: "فی کلوگرام",
+      perMaund: "فی من",
+      saveSettings: "ترتیبات محفوظ کریں",
+      fixedRate: "محفوظ طے شدہ ریٹ",
+      suggestedRate: "تجویز کردہ مارکیٹ ریٹ",
+      rateUnit: "ریٹ کا یونٹ"
     }
   };
 
@@ -91,6 +126,8 @@
   let deletedItems = loadDeleted();
   let savingKhata = false;
   let pendingDeletion = null;
+  let cropRates = loadCropRates();
+  let pickerState = null;
 
   const recording = {
     recorder: null,
@@ -174,6 +211,81 @@
     if (crop) return lang === "ur" ? crop.urdu : crop.name;
     if (fallback) return lang === "ur" ? fallback.urdu : fallback.name;
     return "—";
+  }
+
+  function escapeHTML(value) {
+    return String(value === undefined || value === null ? "" : value).replace(/[&<>"']/g, (character) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[character]);
+  }
+
+  function validRateValue(value) {
+    if (value === null || value === undefined || String(value).trim() === "") return false;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0;
+  }
+
+  function loadCropRates() {
+    const rates = {};
+    try {
+      const raw = localStorage.getItem(CROP_RATES_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return rates;
+      (window.CROPS || []).forEach((crop) => {
+        const saved = parsed[crop.id];
+        if (!saved || typeof saved !== "object") return;
+        if (validRateValue(saved.rate) && (saved.unit === "kg" || saved.unit === "maund")) {
+          rates[crop.id] = { rate: Number(saved.rate), unit: saved.unit };
+        }
+      });
+    } catch (e) {
+      /* A malformed or unavailable storage value falls back to defaults. */
+    }
+    return rates;
+  }
+
+  function saveCropRates() {
+    try {
+      localStorage.setItem(CROP_RATES_KEY, JSON.stringify(cropRates));
+    } catch (e) {
+      /* Keep the in-memory rates if storage is unavailable. */
+    }
+  }
+
+  function getCropRate(crop) {
+    const saved = crop && cropRates[crop.id];
+    if (saved && validRateValue(saved.rate) && (saved.unit === "kg" || saved.unit === "maund")) {
+      return { rate: Number(saved.rate), unit: saved.unit };
+    }
+    return { rate: Number(crop && crop.ratePerMaund) || 0, unit: "maund" };
+  }
+
+  function hasCustomCropRate(crop) {
+    return Boolean(crop && cropRates[crop.id]);
+  }
+
+  // Native dialog is used where available; the open attribute also provides a
+  // small fallback for older WebViews and DOM test environments.
+  function openDialog(dialog) {
+    if (!dialog) return;
+    if (typeof dialog.showModal === "function" && !dialog.hasAttribute("open")) {
+      try {
+        dialog.showModal();
+        return;
+      } catch (e) {
+        /* Fall through to the non-modal fallback. */
+      }
+    }
+    dialog.setAttribute("open", "");
+  }
+
+  function closeDialog(dialog) {
+    if (!dialog) return;
+    const wasOpen = dialog.hasAttribute("open") || dialog.open;
+    if (wasOpen && typeof dialog.close === "function") {
+      try { dialog.close(); } catch (e) { /* Use the attribute fallback. */ }
+    }
+    dialog.removeAttribute("open");
   }
 
   function calculateTotals(lang) {
@@ -326,6 +438,7 @@
         breakdown: byRole(lang, "breakdown"),
         addToKhata: byAction(lang, "add-to-khata"),
         addKhata: byAction(lang, "add-khata"),
+        settingsButton: byAction(lang, "open-settings"),
         khataList: byRole(lang, "khata-list"),
         khataEmpty: byRole(lang, "khata-empty"),
         grandTotal: byRole(lang, "grand-total"),
@@ -366,6 +479,7 @@
         return `<option value="${crop.id}">${crop.icon} ${name}</option>`;
       })
       .join("");
+    syncCustomSelect(refs[lang].crop);
   }
 
   function updateRateHint(lang) {
@@ -374,19 +488,24 @@
       refs[lang].rateHint.textContent = "";
       return;
     }
+    const fixed = getCropRate(crop);
+    const label = hasCustomCropRate(crop) ? TEXT[lang].fixedRate : TEXT[lang].suggestedRate;
+    const rate = formatRate(fixed.rate, fixed.unit, lang);
     if (lang === "ur") {
-      refs[lang].rateHint.textContent = `تجویز کردہ مارکیٹ ریٹ: ${crop.icon} ${crop.urdu} ≈ ${formatNumber(crop.ratePerMaund)} روپے فی من (40 کلوگرام)۔ ضرورت کے مطابق تبدیل کریں۔`;
+      refs[lang].rateHint.textContent = `${label}: ${crop.icon} ${crop.urdu} = ${rate}۔ یہاں یا ترتیبات میں تبدیل کریں۔`;
     } else {
-      refs[lang].rateHint.textContent = `Suggested market rate: ${crop.icon} ${crop.name} ≈ Rs ${formatNumber(crop.ratePerMaund)} per Maund (40 kg). Edit as needed.`;
+      refs[lang].rateHint.textContent = `${label}: ${crop.icon} ${crop.name} = ${rate}. Edit here or in Settings.`;
     }
   }
 
   function setDefaultRate(lang) {
     const crop = currentCrop(lang);
     if (!crop) return;
-    refs[lang].rate.value = crop.ratePerMaund;
-    refs[lang].rateUnit.value = "maund";
+    const fixed = getCropRate(crop);
+    refs[lang].rate.value = fixed.rate;
+    refs[lang].rateUnit.value = fixed.unit;
     refs[lang].rate.dataset.lockedCrop = crop.id;
+    syncCustomSelect(refs[lang].rateUnit);
     updateRateHint(lang);
   }
 
@@ -443,9 +562,269 @@
       to.cutRate.value = from.cutRate.value;
       to.cutPer.value = from.cutPer.value;
     }
+    [to.crop, to.weightUnit, to.rateUnit, to.cutPer].forEach((select) => {
+      if (select) syncCustomSelect(select);
+    });
     updateRateHint(toLang);
     recalc(toLang);
     recalcCut(toLang);
+  }
+
+  // --- Custom touch-friendly selectors -------------------------------------
+  function syncCustomSelect(select) {
+    if (!select) return;
+    const trigger = select.parentElement && select.parentElement.querySelector(`[data-custom-target="${select.dataset.role}"]`);
+    if (!trigger) return;
+    const option = select.options[select.selectedIndex];
+    const value = trigger.querySelector(".custom-select-value");
+    if (value) value.textContent = option ? option.textContent : "";
+    trigger.dataset.value = select.value;
+    const label = select.getAttribute("aria-label") || (select.parentElement.querySelector(".label") || {}).textContent || "";
+    trigger.setAttribute("aria-label", `${label}: ${option ? option.textContent : ""}`);
+  }
+
+  function setupCustomSelects(lang) {
+    const section = sections[lang];
+    section.querySelectorAll("select[data-custom-select]").forEach((select) => {
+      if (select.dataset.customReady === "true") return;
+      select.dataset.customReady = "true";
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = `custom-select-trigger${select.dataset.role === "crop" ? " crop-select-trigger" : ""}`;
+      trigger.dataset.action = "open-option-picker";
+      trigger.dataset.customTarget = select.dataset.role;
+      trigger.dataset.lang = lang;
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.setAttribute("aria-controls", "crop-picker");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.innerHTML = '<span class="custom-select-value"></span><span class="custom-select-chevron" aria-hidden="true">⌄</span>';
+      select.insertAdjacentElement("afterend", trigger);
+      // Keep the native select as the single source of truth for calculations
+      // and for accessibility fallback, but show our large custom control.
+      select.hidden = true;
+      select.setAttribute("aria-hidden", "true");
+      select.tabIndex = -1;
+      select.addEventListener("change", () => syncCustomSelect(select));
+      trigger.addEventListener("click", () => openOptionPicker(select, lang, trigger));
+      syncCustomSelect(select);
+    });
+  }
+
+  function pickerTitle(select, lang) {
+    if (select.dataset.role === "crop") return TEXT[lang].chooseCrop;
+    const titles = {
+      "weight-unit": { en: "Choose unit", ur: "یونٹ منتخب کریں" },
+      "rate-unit": { en: "Choose rate unit", ur: "ریٹ کا یونٹ منتخب کریں" },
+      "cut-per": { en: "Choose cut unit", ur: "کاٹ کا یونٹ منتخب کریں" }
+    };
+    const title = titles[select.dataset.role];
+    return title ? title[lang] : TEXT[lang].chooseOption;
+  }
+
+  function openOptionPicker(select, lang, trigger) {
+    if (!cropPicker || !select) return;
+    if (settingsDialog && (settingsDialog.hasAttribute("open") || settingsDialog.open)) closeSettings();
+    if (pickerState || cropPicker.hasAttribute("open")) closeOptionPicker(false);
+    const title = pickerTitle(select, lang);
+    pickerState = { select, lang, trigger };
+    cropPicker.lang = lang;
+    cropPicker.dir = lang === "ur" ? "rtl" : "ltr";
+    cropPicker.dataset.picker = select.dataset.role;
+    const titleElement = cropPicker.querySelector('[data-role="picker-title"]');
+    const hintElement = cropPicker.querySelector('[data-role="picker-hint"]');
+    const closeButton = cropPicker.querySelector('[data-action="close-picker"]');
+    const list = cropPicker.querySelector('[data-role="picker-list"]');
+    if (titleElement) titleElement.textContent = title;
+    if (hintElement) hintElement.textContent = TEXT[lang].pickerHint;
+    if (closeButton) closeButton.setAttribute("aria-label", TEXT[lang].close);
+    if (list) {
+      list.setAttribute("aria-label", title);
+      list.innerHTML = "";
+      Array.from(select.options).forEach((option) => {
+        const isCrop = select.dataset.role === "crop";
+        const crop = isCrop ? cropById(option.value) : null;
+        const fixed = crop ? getCropRate(crop) : null;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "picker-option";
+        button.dataset.value = option.value;
+        button.setAttribute("role", "option");
+        button.setAttribute("aria-selected", option.value === select.value ? "true" : "false");
+
+        const icon = document.createElement("span");
+        icon.className = "picker-option-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = crop ? crop.icon : "";
+        if (!crop) icon.classList.add("no-icon");
+
+        const copy = document.createElement("span");
+        copy.className = "picker-option-copy";
+        const name = document.createElement("span");
+        name.className = "picker-option-name";
+        name.textContent = crop ? localizedCropName(crop, lang) : option.textContent;
+        copy.appendChild(name);
+        if (fixed) {
+          const detail = document.createElement("span");
+          detail.className = "picker-option-detail";
+          detail.textContent = formatRate(fixed.rate, fixed.unit, lang);
+          copy.appendChild(detail);
+        }
+
+        const radio = document.createElement("span");
+        radio.className = "picker-radio";
+        radio.setAttribute("aria-hidden", "true");
+        button.appendChild(icon);
+        button.appendChild(copy);
+        button.appendChild(radio);
+        button.addEventListener("click", () => choosePickerOption(option.value));
+        list.appendChild(button);
+      });
+    }
+    trigger.setAttribute("aria-expanded", "true");
+    openDialog(cropPicker);
+    const selected = cropPicker.querySelector('.picker-option[aria-selected="true"]') || cropPicker.querySelector(".picker-option");
+    if (selected) selected.focus();
+  }
+
+  function choosePickerOption(value) {
+    if (!pickerState) return;
+    const current = pickerState;
+    current.select.value = value;
+    current.select.dispatchEvent(new window.Event("change", { bubbles: true }));
+    syncCustomSelect(current.select);
+    closeOptionPicker();
+  }
+
+  function clearPickerState() {
+    if (pickerState && pickerState.trigger) pickerState.trigger.setAttribute("aria-expanded", "false");
+    pickerState = null;
+  }
+
+  function closeOptionPicker(restoreFocus = true) {
+    const trigger = pickerState && pickerState.trigger;
+    clearPickerState();
+    closeDialog(cropPicker);
+    if (restoreFocus && trigger && typeof trigger.focus === "function") trigger.focus();
+  }
+
+  // --- Fixed crop rates / Settings ----------------------------------------
+  function renderSettings(lang) {
+    if (!settingsDialog) return;
+    settingsDialog.lang = lang;
+    settingsDialog.dir = lang === "ur" ? "rtl" : "ltr";
+    const title = settingsDialog.querySelector('[data-role="settings-title"]');
+    const description = settingsDialog.querySelector('[data-role="settings-description"]');
+    const closeButton = settingsDialog.querySelector('[data-action="close-settings"]');
+    const cancelButton = settingsDialog.querySelector('[data-action="cancel-settings"]');
+    const saveButton = settingsDialog.querySelector('[data-action="save-settings"]');
+    const status = settingsDialog.querySelector('[data-role="settings-status"]');
+    const list = settingsDialog.querySelector('[data-role="settings-list"]');
+    if (title) title.textContent = TEXT[lang].settingsTitle;
+    if (description) description.textContent = TEXT[lang].settingsDescription;
+    if (closeButton) closeButton.setAttribute("aria-label", TEXT[lang].close);
+    if (cancelButton) cancelButton.textContent = TEXT[lang].cancel;
+    if (saveButton) saveButton.textContent = TEXT[lang].saveSettings;
+    if (status) status.textContent = "";
+    if (!list) return;
+    list.innerHTML = "";
+
+    (window.CROPS || []).forEach((crop) => {
+      const fixed = getCropRate(crop);
+      const otherLang = lang === "ur" ? "en" : "ur";
+      const name = localizedCropName(crop, lang);
+      const otherName = localizedCropName(crop, otherLang);
+      const row = document.createElement("div");
+      row.className = "setting-row";
+      row.dataset.cropId = crop.id;
+      row.dataset.unit = fixed.unit;
+      row.innerHTML = `
+        <div class="setting-crop">
+          <span class="setting-icon" aria-hidden="true">${escapeHTML(crop.icon)}</span>
+          <span class="setting-names"><strong>${escapeHTML(name)}</strong><small>${escapeHTML(otherName)}</small></span>
+        </div>
+        <div class="setting-controls">
+          <label class="setting-rate">
+            <span>${lang === "ur" ? "روپے" : "Rs"}</span>
+            <input type="number" inputmode="decimal" min="0" step="any" data-setting-rate="${escapeHTML(crop.id)}" value="${escapeHTML(fixed.rate)}" aria-label="${escapeHTML(`${name} ${TEXT[lang].settingsRate}`)}" />
+          </label>
+          <div class="setting-units" role="group" aria-label="${escapeHTML(TEXT[lang].rateUnit)}">
+            ${["kg", "maund"].map((unit) => `<button class="setting-unit${unit === fixed.unit ? " active" : ""}" type="button" data-setting-unit="${unit}" aria-pressed="${unit === fixed.unit ? "true" : "false"}">${unit === "kg" ? TEXT[lang].perKg : TEXT[lang].perMaund}</button>`).join("")}
+          </div>
+        </div>`;
+      row.querySelectorAll("[data-setting-unit]").forEach((button) => {
+        button.addEventListener("click", () => {
+          row.dataset.unit = button.dataset.settingUnit;
+          row.querySelectorAll("[data-setting-unit]").forEach((candidate) => {
+            const active = candidate.dataset.settingUnit === row.dataset.unit;
+            candidate.classList.toggle("active", active);
+            candidate.setAttribute("aria-pressed", active ? "true" : "false");
+          });
+        });
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function openSettings(lang) {
+    if (!settingsDialog) return;
+    if (pickerState || (cropPicker && cropPicker.hasAttribute("open"))) closeOptionPicker(false);
+    renderSettings(lang);
+    openDialog(settingsDialog);
+  }
+
+  function closeSettings() {
+    closeDialog(settingsDialog);
+  }
+
+  function refreshFixedRates() {
+    Object.keys(sections).forEach((lang) => {
+      const ref = refs[lang];
+      if (!ref) return;
+      const crop = currentCrop(lang);
+      if (crop && ref.rate && (!ref.rate.dataset.lockedCrop || ref.rate.dataset.lockedCrop === crop.id)) {
+        const fixed = getCropRate(crop);
+        ref.rate.value = fixed.rate;
+        ref.rateUnit.value = fixed.unit;
+        ref.rate.dataset.lockedCrop = crop.id;
+        syncCustomSelect(ref.rateUnit);
+      }
+      updateRateHint(lang);
+      recalc(lang);
+      recalcCut(lang);
+      renderRateGuide(lang);
+    });
+  }
+
+  function saveSettings(lang) {
+    if (!settingsDialog) return;
+    const list = settingsDialog.querySelector('[data-role="settings-list"]');
+    const status = settingsDialog.querySelector('[data-role="settings-status"]');
+    if (!list) return;
+    const nextRates = {};
+    let firstInvalid = null;
+    list.querySelectorAll(".setting-row").forEach((row) => {
+      const crop = cropById(row.dataset.cropId);
+      const input = row.querySelector("[data-setting-rate]");
+      if (!crop || !input) return;
+      const unit = row.dataset.unit;
+      const valid = validRateValue(input.value) && (unit === "kg" || unit === "maund");
+      input.setAttribute("aria-invalid", valid ? "false" : "true");
+      if (!valid) {
+        if (!firstInvalid) firstInvalid = input;
+        return;
+      }
+      nextRates[crop.id] = { rate: Number(input.value), unit };
+    });
+    if (firstInvalid) {
+      if (status) status.textContent = TEXT[lang].settingsInvalid;
+      firstInvalid.focus();
+      return;
+    }
+    cropRates = nextRates;
+    saveCropRates();
+    refreshFixedRates();
+    if (status) status.textContent = TEXT[lang].settingsSaved;
+    closeSettings();
   }
 
   // --- Voice recording controls -------------------------------------------
@@ -1057,7 +1436,8 @@
     refs[lang].rateGuide.innerHTML = (window.CROPS || [])
       .map((crop) => {
         const name = lang === "ur" ? crop.urdu : crop.name;
-        return `<div class="guide-row"><span>${crop.icon} ${name}</span><span>${formatRate(crop.ratePerMaund, "maund", lang)}</span></div>`;
+        const fixed = getCropRate(crop);
+        return `<div class="guide-row"><span>${crop.icon} ${name}</span><span>${formatRate(fixed.rate, fixed.unit, lang)}</span></div>`;
       })
       .join("");
   }
@@ -1107,6 +1487,8 @@
 
   function switchLanguage(lang) {
     if (!sections[lang]) return;
+    if (pickerState) closeOptionPicker(false);
+    if (settingsDialog && (settingsDialog.hasAttribute("open") || settingsDialog.open)) closeSettings();
     if (lang !== state.language) copyForm(state.language, lang);
     state.language = lang;
     try {
@@ -1132,6 +1514,7 @@
   // --- Wire up -------------------------------------------------------------
   function setupSection(lang) {
     const ref = refs[lang];
+    if (ref.settingsButton) ref.settingsButton.addEventListener("click", () => openSettings(lang));
     ref.crop.addEventListener("change", () => {
       setDefaultRate(lang);
       recalc(lang);
@@ -1151,6 +1534,7 @@
       recalcCut(lang);
     });
     ref.rateUnit.addEventListener("change", () => {
+      ref.rate.dataset.lockedCrop = "custom";
       recalc(lang);
       recalcCut(lang);
     });
@@ -1209,6 +1593,65 @@
     });
   }
 
+  function setupDialogs() {
+    document.querySelectorAll('[data-action="close-picker"]').forEach((button) => {
+      button.addEventListener("click", () => closeOptionPicker());
+    });
+    document.querySelectorAll('[data-action="close-settings"], [data-action="cancel-settings"]').forEach((button) => {
+      button.addEventListener("click", closeSettings);
+    });
+    const saveButton = settingsDialog && settingsDialog.querySelector('[data-action="save-settings"]');
+    if (saveButton) {
+      saveButton.addEventListener("click", () => {
+        saveSettings(settingsDialog.lang === "ur" ? "ur" : "en");
+      });
+    }
+
+    if (cropPicker) {
+      cropPicker.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeOptionPicker();
+      });
+      cropPicker.addEventListener("close", () => {
+        if (!cropPicker.hasAttribute("open")) clearPickerState();
+      });
+      cropPicker.addEventListener("click", (event) => {
+        if (event.target === cropPicker) closeOptionPicker();
+      });
+      const list = cropPicker.querySelector('[data-role="picker-list"]');
+      if (list) {
+        list.addEventListener("keydown", (event) => {
+          const buttons = Array.from(list.querySelectorAll(".picker-option"));
+          if (!buttons.length) return;
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeOptionPicker();
+            return;
+          }
+          let index = buttons.indexOf(document.activeElement);
+          if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
+            event.preventDefault();
+            if (event.key === "Home") index = 0;
+            else if (event.key === "End") index = buttons.length - 1;
+            else if (event.key === "ArrowDown") index = (Math.max(0, index) + 1) % buttons.length;
+            else index = (Math.max(0, index) - 1 + buttons.length) % buttons.length;
+            buttons[index].focus();
+          }
+        });
+      }
+    }
+
+    if (settingsDialog) {
+      settingsDialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        closeSettings();
+      });
+      settingsDialog.addEventListener("click", (event) => {
+        if (event.target === settingsDialog) closeSettings();
+      });
+    }
+  }
+
   function setupDeleteDialog() {
     if (!deleteDialog) return;
     const confirmButton = deleteDialog.querySelector('[data-action="confirm-delete"]');
@@ -1225,9 +1668,11 @@
     // Expired records are removed on startup, even if the app was closed for
     // longer than the retention period.
     purgeExpiredDeleted();
+    setupDialogs();
     setupDeleteDialog();
     Object.keys(sections).forEach((lang) => {
       populateCrops(lang);
+      setupCustomSelects(lang);
       setDefaultRate(lang);
       recalc(lang);
       recalcCut(lang);
