@@ -45,6 +45,25 @@ python3 -m http.server 3000
 # then open http://localhost:3000
 ```
 
+## Android APK
+The repository includes a Capacitor Android wrapper and a GitHub Actions build.
+The workflow copies the same `index.html`, `app.js`, `crops.js`, and `styles.css`
+into the APK, so the Android app does not maintain a separate copy of the web app.
+It also configures the microphone permissions required by voice recording.
+
+To build locally, install Node.js 22, Java 17, and the Android SDK, then run:
+```bash
+npm ci
+npm run prepare:android
+npx cap add android   # once per clean checkout
+npm run android:build
+```
+The installable debug-signed APK is written to
+`android/app/build/outputs/apk/debug/app-debug.apk`.
+The GitHub Actions workflow uploads it as the `Khata-APK` artifact. The published
+APK uses Android's debug signer; it is intended for direct installation, not as a
+Play Store release-signed build.
+
 ## Deploy
 Push to the connected branch — Vercel auto-detects this as a static site.
 A `vercel.json` is included for static-site URL and caching settings.

@@ -1,0 +1,17 @@
+{
+  "name": "khata",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Khata crop calculator and ledger, with an Android APK build.",
+  "scripts": {
+    "prepare:android": "node scripts/prepare-android.js",
+    "android:build": "npm run prepare:android && cap sync android && node scripts/configure-android.js && cd android && ./gradlew assembleDebug --no-daemon"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.4.4",
+    "@capacitor/core": "7.4.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.4.4"
+  }
+}

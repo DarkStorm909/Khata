@@ -325,6 +325,7 @@
         grandTotalAmount: byRole(lang, "grand-total-amount"),
         khataCount: byRole(lang, "khata-count"),
         clearKhata: byAction(lang, "clear-khata"),
+        deletedToggle: byAction(lang, "toggle-deleted"),
         deletedPanel: byRole(lang, "deleted-panel"),
         deletedList: byRole(lang, "deleted-list"),
         deletedEmpty: byRole(lang, "deleted-empty"),
@@ -760,9 +761,7 @@
     saveKhata();
     saveDeleted();
     renderAll();
-    Object.keys(sections).forEach((lang) => {
-      if (refs[lang].deletedPanel) refs[lang].deletedPanel.open = true;
-    });
+    Object.keys(sections).forEach((lang) => setDeletedPanelOpen(lang, true));
   }
 
   function removeItem(id, lang) {
@@ -872,6 +871,13 @@
       ref.khataList.appendChild(createKhataItem(item, lang, false));
     });
     ref.grandTotalAmount.textContent = formatPKR(grand, lang);
+  }
+
+  function setDeletedPanelOpen(lang, open) {
+    const ref = refs[lang];
+    if (!ref.deletedPanel || !ref.deletedToggle) return;
+    ref.deletedPanel.hidden = !open;
+    ref.deletedToggle.setAttribute("aria-expanded", open ? "true" : "false");
   }
 
   function renderDeletedKhata(lang) {
@@ -998,6 +1004,11 @@
         if (!button) return;
         if (isRecording() && recording.targetId === button.dataset.id) stopRecording();
         else startRecording(lang, button.dataset.id);
+      });
+    }
+    if (ref.deletedToggle && ref.deletedPanel) {
+      ref.deletedToggle.addEventListener("click", () => {
+        setDeletedPanelOpen(lang, ref.deletedPanel.hidden);
       });
     }
     if (ref.deletedList) {

@@ -143,12 +143,14 @@
             <span>Grand Total</span>
             <strong data-role="grand-total-amount" aria-live="polite">Rs 0</strong>
           </div>
-          <details class="deleted-calculations" data-role="deleted-panel">
-            <summary>🗑 Deleted Calculations <span class="badge" data-role="deleted-count">0</span></summary>
+          <button class="deleted-button" type="button" data-action="toggle-deleted" aria-expanded="false" aria-controls="deleted-panel-en">
+            🗑 Deleted Calculations <span class="badge" data-role="deleted-count">0</span>
+          </button>
+          <div class="deleted-panel" data-role="deleted-panel" id="deleted-panel-en" hidden>
             <p class="hint deleted-hint">Deleted calculations are kept for 30 days. Restore them before they are permanently removed.</p>
             <div data-role="deleted-empty" class="empty">No deleted calculations.</div>
             <ul data-role="deleted-list" class="khata-list deleted-list"></ul>
-          </details>
+          </div>
         </div>
       </section>
 
@@ -288,12 +290,14 @@
             <span>کل رقم</span>
             <strong data-role="grand-total-amount" aria-live="polite">0 روپے</strong>
           </div>
-          <details class="deleted-calculations" data-role="deleted-panel">
-            <summary>🗑 حذف شدہ حسابات <span class="badge" data-role="deleted-count">0</span></summary>
+          <button class="deleted-button" type="button" data-action="toggle-deleted" aria-expanded="false" aria-controls="deleted-panel-ur">
+            🗑 حذف شدہ حسابات <span class="badge" data-role="deleted-count">0</span>
+          </button>
+          <div class="deleted-panel" data-role="deleted-panel" id="deleted-panel-ur" hidden>
             <p class="hint deleted-hint">حذف شدہ حسابات 30 دن تک محفوظ رہتے ہیں۔ مستقل حذف ہونے سے پہلے انہیں بحال کریں۔</p>
             <div data-role="deleted-empty" class="empty">کوئی حذف شدہ حساب نہیں ہے۔</div>
             <ul data-role="deleted-list" class="khata-list deleted-list"></ul>
-          </details>
+          </div>
         </div>
       </section>
 

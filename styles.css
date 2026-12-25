@@ -275,18 +275,38 @@ input[type="number"] { direction: ltr; }
 .kh-voice-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Deleted calculations and confirmation */
-.deleted-calculations {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-.deleted-calculations summary {
+.deleted-button {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 2px solid var(--green-700);
+  border-radius: 12px;
+  background: var(--green-100);
+  color: var(--green-700);
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: start;
   cursor: pointer;
-  color: var(--muted);
-  font-weight: 700;
+}
+.deleted-button:hover, .deleted-button:focus-visible {
+  background: var(--green-700);
+  color: #fff;
+  outline: none;
+}
+.deleted-button[aria-expanded="true"] {
+  background: var(--green-700);
+  color: #fff;
+}
+.deleted-button .badge { flex-shrink: 0; }
+.deleted-panel {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 .deleted-hint { margin: 10px 0; }
 .deleted-list { margin-top: 8px; }
