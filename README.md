@@ -47,9 +47,14 @@ python3 -m http.server 3000
 
 ## Android APK
 The repository includes a Capacitor Android wrapper and a GitHub Actions build.
-The workflow copies the same `index.html`, `app.js`, `crops.js`, and `styles.css`
-into the APK, so the Android app does not maintain a separate copy of the web app.
-It also configures the microphone permissions required by voice recording.
+The workflow copies the same `index.html`, `app.js`, `crops.js`, `styles.css`, and
+`assets/icon-only.svg` into the APK, so the Android app does not maintain a separate
+copy of the web app. It also configures the microphone permissions required by voice
+recording and keeps the Android version synchronized with `package.json`.
+
+The launcher artwork is tracked in `assets/icon-only.svg`. The Android build generates
+all launcher densities, adaptive-icon layers, and splash screens from that source;
+Android's generated `android/` directory is intentionally not committed.
 
 To build locally, install Node.js 22, Java 21, and the Android SDK, then run:
 ```bash
@@ -58,6 +63,7 @@ npm run prepare:android
 npx cap add android   # once per clean checkout
 npm run android:build
 ```
+The `android:build` script regenerates the launcher assets before compiling the APK.
 The installable debug-signed APK is written to
 `android/app/build/outputs/apk/debug/app-debug.apk`.
 The GitHub Actions workflow uploads it as the `Khata-APK` artifact. The published

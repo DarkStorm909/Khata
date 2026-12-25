@@ -42,10 +42,13 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Generate Android launcher assets
+        run: npm run android:assets
+
       - name: Sync Android web assets
         run: npx cap sync android
 
-      - name: Configure Android microphone permissions
+      - name: Configure Android permissions and version
         run: node scripts/configure-android.js
 
       - name: Build installable APK
@@ -56,6 +59,10 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           unzip -t "$APK" >/dev/null
           unzip -p "$APK" assets/public/index.html | grep -q 'data-action="toggle-deleted"'
+          unzip -p "$APK" assets/public/index.html | grep -q 'assets/icon-only.svg'
+          unzip -p "$APK" assets/capacitor.config.json | grep -Eq '"adjustMarginsForEdgeToEdge"[[:space:]]*:[[:space:]]*"force"'
+          grep -q 'versionCode 2' android/app/build.gradle
+          grep -q 'versionName "1.1.0"' android/app/build.gradle
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           test -n "$APKSIGNER"
           "$APKSIGNER" verify "$APK"
@@ -74,10 +81,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk release/Khata-v1.0.0.apk
-          notes=$'Khata Android APK v1.0.0\n\nInstallable Android build with English and Urdu interfaces, crop calculations, Khata ledger, optional voice recordings, and confirmed reversible deletion with 30-day retention.\n\nThis is a debug-signed APK for direct installation, not a Play Store release-signed build.\nBuild commit: ${{ github.sha }}'
-          if gh release view v1.0.0 --repo DarkStorm909/Khata >/dev/null 2>&1; then
-            gh release upload v1.0.0 release/Khata-v1.0.0.apk --repo DarkStorm909/Khata --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Khata-v1.1.0.apk
+          notes=$'Khata Android APK v1.1.0\n\nInstallable Android build with English and Urdu interfaces, crop calculations, Khata ledger, optional voice recordings, and confirmed reversible deletion with 30-day retention.\n\nThis update adds a distinct ledger-and-wheat launcher icon and moves the language buttons below the Android status bar.\n\nThis is a debug-signed APK for direct installation, not a Play Store release-signed build.\nBuild commit: ${{ github.sha }}'
+          if gh release view v1.1.0 --repo DarkStorm909/Khata >/dev/null 2>&1; then
+            gh release upload v1.1.0 release/Khata-v1.1.0.apk --repo DarkStorm909/Khata --clobber
           else
-            gh release create v1.0.0 release/Khata-v1.0.0.apk --repo DarkStorm909/Khata --title "Khata Android APK v1.0.0" --notes "$notes" --target "${{ github.sha }}"
+            gh release create v1.1.0 release/Khata-v1.1.0.apk --repo DarkStorm909/Khata --title "Khata Android APK v1.1.0" --notes "$notes" --target "${{ github.sha }}"
           fi

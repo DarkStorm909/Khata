@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="khata-background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2E9E52"/>
+      <stop offset="1" stop-color="#14532D"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#khata-background)"/>
+  <circle cx="864" cy="152" r="280" fill="#2E9E52" opacity="0.22"/>
+  <circle cx="116" cy="916" r="250" fill="#14532D" opacity="0.20"/>
+  <!-- ARTWORK_START -->
+  <g id="khata-artwork">
+    <!-- Wheat sprig behind the ledger. -->
+    <path d="M286 832 C286 664 302 492 354 286" fill="none" stroke="#F0A818" stroke-width="22" stroke-linecap="round"/>
+    <g fill="#F0A818">
+      <ellipse cx="278" cy="370" rx="30" ry="68" transform="rotate(-38 278 370)"/>
+      <ellipse cx="326" cy="342" rx="32" ry="68" transform="rotate(34 326 342)"/>
+      <ellipse cx="267" cy="458" rx="32" ry="68" transform="rotate(-42 267 458)"/>
+      <ellipse cx="326" cy="438" rx="32" ry="68" transform="rotate(38 326 438)"/>
+      <ellipse cx="278" cy="548" rx="32" ry="68" transform="rotate(-42 278 548)"/>
+      <ellipse cx="326" cy="534" rx="32" ry="68" transform="rotate(38 326 534)"/>
+      <ellipse cx="292" cy="638" rx="30" ry="64" transform="rotate(-38 292 638)"/>
+      <ellipse cx="334" cy="628" rx="30" ry="64" transform="rotate(38 334 628)"/>
+    </g>
+    <path d="M286 832 C270 858 254 872 232 882 M286 832 C306 854 324 866 348 874" fill="none" stroke="#F0A818" stroke-width="18" stroke-linecap="round"/>
+
+    <!-- Ledger book. -->
+    <rect x="382" y="226" width="474" height="590" rx="52" fill="#0B3520" opacity="0.28" transform="translate(0 18)"/>
+    <rect x="382" y="210" width="474" height="590" rx="52" fill="#FFFFFF"/>
+    <path d="M382 262 Q382 210 434 210 H478 V800 H434 Q382 800 382 748 Z" fill="#E7F6EC"/>
+    <path d="M478 210 V800" stroke="#C4DDCB" stroke-width="8"/>
+    <rect x="526" y="282" width="250" height="30" rx="15" fill="#1F7A3D"/>
+    <g fill="#8AA998">
+      <rect x="526" y="394" width="250" height="22" rx="11"/>
+      <rect x="526" y="458" width="202" height="22" rx="11"/>
+      <rect x="526" y="522" width="250" height="22" rx="11"/>
+      <rect x="526" y="586" width="164" height="22" rx="11"/>
+    </g>
+    <circle cx="734" cy="688" r="70" fill="#1F7A3D"/>
+    <path d="M700 688 L724 712 L772 656" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- ARTWORK_END -->
+</svg>
