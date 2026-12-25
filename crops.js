@@ -13,14 +13,8 @@ window.CROPS = [
   { id: "sugarcane",  name: "Sugarcane",    urdu: "گنّا",    icon: "🎋", ratePerMaund: 425 },
   { id: "cotton",     name: "Cotton",       urdu: "کپاس",    icon: "🌿", ratePerMaund: 8500 },
   { id: "maize",      name: "Maize (Corn)", urdu: "مکئی",    icon: "🌽", ratePerMaund: 4200 },
-  { id: "potato",     name: "Potato",       urdu: "آلو",     icon: "🥔", ratePerMaund: 1800 },
-  { id: "onion",      name: "Onion",        urdu: "پیاز",    icon: "🧅", ratePerMaund: 2200 },
-  { id: "tomato",     name: "Tomato",       urdu: "ٹماٹر",   icon: "🍅", ratePerMaund: 2500 },
   { id: "gram",       name: "Gram (Chickpea)", urdu: "چنا",  icon: "🫘", ratePerMaund: 13000 },
   { id: "barley",     name: "Barley",       urdu: "جو",      icon: "🌾", ratePerMaund: 3500 },
   { id: "mustard",    name: "Mustard",      urdu: "سرسوں",   icon: "🌱", ratePerMaund: 8000 },
-  { id: "sunflower",  name: "Sunflower",    urdu: "سورج مکھی", icon: "🌻", ratePerMaund: 7000 },
-  { id: "cabbage",    name: "Cabbage",      urdu: "بند گوبھی", icon: "🥬", ratePerMaund: 1500 },
-  { id: "brinjal",    name: "Brinjal",      urdu: "بینگن",   icon: "🍆", ratePerMaund: 2000 },
-  { id: "carrot",     name: "Carrot",       urdu: "گاجر",    icon: "🥕", ratePerMaund: 1200 }
+  { id: "sunflower",  name: "Sunflower",    urdu: "سورج مکھی", icon: "🌻", ratePerMaund: 7000 }
 ];

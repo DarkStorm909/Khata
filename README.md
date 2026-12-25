@@ -15,8 +15,7 @@ Calculate a crop’s price by entering its **weight** and **rate**, and keep a r
 
 ## Popular crops included
 Wheat (گندم), Rice (چاول), Sugarcane (گنّا), Cotton (کپاس), Maize (مکئی),
-Potato (آلو), Onion (پیاز), Tomato (ٹماٹر), Gram/Chickpea (چنا), Barley (جو),
-Mustard (سرسوں), Sunflower (سورج مکھی), Cabbage (بند گوبھی), Brinjal (بینگن), Carrot (گاجر).
+Gram/Chickpea (چنا), Barley (جو), Mustard (سرسوں), and Sunflower (سورج مکھی).
 
 > Default rates are **illustrative** market estimates. Edit the rate in the app to
 > match today’s mandi/market price. `1 Maund = 40 kg`, `1 Ton = 1000 kg`.
