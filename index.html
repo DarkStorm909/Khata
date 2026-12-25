@@ -91,22 +91,21 @@
         </div>
 
         <div class="result card" id="result">
-          <span class="result-label">Total Price</span>
-          <span class="result-amount plain-amount" data-role="total" aria-live="polite">Rs 0</span>
-          <div class="breakdown" data-role="breakdown"></div>
-
-          <div class="cut-result" data-role="cut-result">
-            <div class="cut-stats">
-              <div class="cut-stat">
-                <span class="cut-label">Cut</span>
-                <span class="cut-value plain-amount" data-role="cut-total" aria-live="polite">Rs 0</span>
-              </div>
-              <div class="cut-stat">
-                <span class="cut-label">Net Price</span>
-                <strong class="cut-value net-amount" data-role="net-price" aria-live="polite">Rs 0</strong>
-              </div>
+          <div class="amount-grid">
+            <div class="amount-box">
+              <span class="amount-label">Total Amount</span>
+              <span class="result-amount plain-amount" data-role="total" aria-live="polite">Rs 0</span>
+              <div class="breakdown" data-role="breakdown"></div>
             </div>
-            <div class="breakdown" data-role="cut-breakdown"></div>
+            <div class="amount-box cut-result" data-role="cut-result">
+              <span class="amount-label">Cut Amount</span>
+              <span class="result-amount plain-amount" data-role="cut-total" aria-live="polite">Rs 0</span>
+              <div class="breakdown" data-role="cut-breakdown"></div>
+            </div>
+          </div>
+          <div class="net-amount-box">
+            <span class="amount-label">Net Amount</span>
+            <strong class="net-amount" data-role="net-price" aria-live="polite">Rs 0</strong>
           </div>
         </div>
 
@@ -216,22 +215,21 @@
         </div>
 
         <div class="result card" id="result-ur">
-          <span class="result-label">کل قیمت</span>
-          <span class="result-amount plain-amount" data-role="total" aria-live="polite">0 روپے</span>
-          <div class="breakdown" data-role="breakdown"></div>
-
-          <div class="cut-result" data-role="cut-result">
-            <div class="cut-stats">
-              <div class="cut-stat">
-                <span class="cut-label">کاٹ</span>
-                <span class="cut-value plain-amount" data-role="cut-total" aria-live="polite">0 روپے</span>
-              </div>
-              <div class="cut-stat">
-                <span class="cut-label">خالص قیمت</span>
-                <strong class="cut-value net-amount" data-role="net-price" aria-live="polite">0 روپے</strong>
-              </div>
+          <div class="amount-grid">
+            <div class="amount-box">
+              <span class="amount-label">کل رقم</span>
+              <span class="result-amount plain-amount" data-role="total" aria-live="polite">0 روپے</span>
+              <div class="breakdown" data-role="breakdown"></div>
             </div>
-            <div class="breakdown" data-role="cut-breakdown"></div>
+            <div class="amount-box cut-result" data-role="cut-result">
+              <span class="amount-label">کاٹ کی رقم</span>
+              <span class="result-amount plain-amount" data-role="cut-total" aria-live="polite">0 روپے</span>
+              <div class="breakdown" data-role="cut-breakdown"></div>
+            </div>
+          </div>
+          <div class="net-amount-box">
+            <span class="amount-label">خالص رقم</span>
+            <strong class="net-amount" data-role="net-price" aria-live="polite">0 روپے</strong>
           </div>
         </div>
 

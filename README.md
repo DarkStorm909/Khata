@@ -11,8 +11,8 @@ Calculate a crop’s price by entering its **weight** and **rate**, and keep a r
   - Weight units: **Kg**, **Maund (40 kg / من)**, **Ton (1000 kg)**.
   - Rate units: **per Kg** or **per Maund**.
 - ✂️ **Cut (کاٹ)** — enter a rupee deduction **per kg, per Maund, or per Ton** in the same
-  Calculator. It uses the same **Weight** and **Rate**; see **Cut** and **Net Price**. Leave the
-  Cut rate blank for no deduction.
+  Calculator. It uses the same **Weight** and **Rate**; see **Total Amount**, **Cut Amount**, and
+  **Net Amount**. Leave the Cut rate blank for no deduction.
 - 📒 **Khata (کھاتہ / ledger)** — add several crops as line items, see per-item
   amounts and a **grand total**. Entries with Cut use the **Net Price**. Saved automatically
   in your browser (localStorage) and shared between both language sections.
