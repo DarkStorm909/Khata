@@ -186,15 +186,7 @@ input[type="number"] { direction: ltr; }
 .language-section[dir="rtl"] .result-amount { letter-spacing: 0; }
 
 .hint { font-size: 0.78rem; color: var(--muted); margin: 0; }
-.section-title { margin: 0 0 8px; font-size: 1.25rem; }
-.cut-description { margin-bottom: 16px; }
-.cut-divider { border: 0; border-top: 2px dashed var(--line); margin: 24px 0; }
-.cut-result {
-  margin-top: 20px;
-  padding-top: 20px;
-  border-top: 2px dashed var(--line);
-}
-.cut-result .result-amount { font-size: 2rem; }
+.cut-result { margin-top: 16px; }
 .cut-stats {
   display: flex;
   gap: 12px;

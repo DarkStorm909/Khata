@@ -157,12 +157,10 @@
         clearKhata: byAction(lang, "clear-khata"),
         rateGuide: byRole(lang, "rate-guide"),
         cutResult: byRole(lang, "cut-result"),
-        cutAmount: byRole(lang, "cut-amount"),
-        cutUnit: byRole(lang, "cut-unit"),
+        cutRate: byRole(lang, "cut-rate"),
         cutPer: byRole(lang, "cut-per"),
         cutTotal: byRole(lang, "cut-total"),
-        cutPercentage: byRole(lang, "cut-percentage"),
-        cutNet: byRole(lang, "cut-net"),
+        netPrice: byRole(lang, "net-price"),
         cutBreakdown: byRole(lang, "cut-breakdown")
       };
     });
@@ -235,34 +233,31 @@
 
   function recalcCut(lang) {
     const ref = refs[lang];
-    // Cut is optional and reuses the main Calculator weight. Older cached
-    // pages may not contain these fields, so leave them untouched if absent.
+    // Cut is a rupee deduction and uses the same weight and price as Calculator.
+    // Older cached pages may not contain these fields, so leave them untouched.
     if (
-      !ref.weight || !ref.weightUnit || !ref.cutAmount || !ref.cutUnit ||
-      !ref.cutPer || !ref.cutResult || !ref.cutTotal ||
-      !ref.cutPercentage || !ref.cutNet || !ref.cutBreakdown
+      !ref.weight || !ref.weightUnit || !ref.rate || !ref.rateUnit ||
+      !ref.cutRate || !ref.cutPer || !ref.cutResult || !ref.cutTotal ||
+      !ref.netPrice || !ref.cutBreakdown
     ) return;
 
     const cropKg = toKg(ref.weight.value, ref.weightUnit.value);
-    const cutKg = toKg(ref.cutAmount.value, ref.cutUnit.value);
-    const perKg = KG_PER[ref.cutPer.value] || 1;
-    const totalCutKg = cropKg * (cutKg / perKg);
-    const percentage = (cutKg / perKg) * 100;
-    const netKg = cropKg - totalCutKg;
+    const pricePerKg = toRatePerKg(parseFloat(ref.rate.value) || 0, ref.rateUnit.value);
+    const grossPrice = cropKg * pricePerKg;
+    const cutRate = Math.max(0, parseFloat(ref.cutRate.value) || 0);
+    const cutUnitKg = KG_PER[ref.cutPer.value] || 1;
+    const cutUnits = cropKg / cutUnitKg;
+    const cutTotal = cutUnits * cutRate;
+    const netPrice = grossPrice - cutTotal;
 
-    // A blank or zero cut amount means Cut is not being used.
-    ref.cutResult.hidden = !(cutKg > 0);
-    ref.cutTotal.textContent = formatWeight(totalCutKg, lang);
-    ref.cutPercentage.textContent = `${formatNumber(percentage)}%`;
-    ref.cutNet.textContent = formatWeight(netKg, lang);
+    // Always show the complete calculation. A blank Cut rate means Rs 0 cut.
+    ref.cutResult.hidden = false;
+    ref.cutTotal.textContent = formatPKR(cutTotal, lang);
+    ref.netPrice.textContent = formatPKR(netPrice, lang);
 
-    const cutRateLabel = lang === "ur"
-      ? `کاٹ: ${formatNumber(cutKg)} ${unitName(ref.cutUnit.value, lang)} فی ${unitName(ref.cutPer.value, lang)}`
-      : `Cut: ${formatNumber(cutKg)} ${unitName(ref.cutUnit.value, lang)} per ${unitName(ref.cutPer.value, lang)}`;
     const parts = [
-      lang === "ur" ? `فصل: ${formatWeight(cropKg, lang)}` : `Crop: ${formatWeight(cropKg, lang)}`,
-      cutRateLabel,
-      lang === "ur" ? `کاٹ فیصد: ${formatNumber(percentage)}%` : `Cut percentage: ${formatNumber(percentage)}%`
+      lang === "ur" ? `وزن: ${formatWeight(cropKg, lang)}` : `Weight: ${formatWeight(cropKg, lang)}`,
+      lang === "ur" ? `کاٹ ریٹ: ${formatRate(cutRate, ref.cutPer.value, lang)}` : `Cut rate: ${formatRate(cutRate, ref.cutPer.value, lang)}`
     ];
     ref.cutBreakdown.innerHTML = parts
       .map((part) => `<span class="chip">${part}</span>`)
@@ -279,9 +274,8 @@
     to.rate.value = from.rate.value;
     to.rateUnit.value = from.rateUnit.value;
     to.rate.dataset.lockedCrop = from.rate.dataset.lockedCrop || "";
-    if (from.cutAmount && to.cutAmount) {
-      to.cutAmount.value = from.cutAmount.value;
-      to.cutUnit.value = from.cutUnit.value;
+    if (from.cutRate && to.cutRate) {
+      to.cutRate.value = from.cutRate.value;
       to.cutPer.value = from.cutPer.value;
     }
     updateRateHint(toLang);
@@ -311,7 +305,17 @@
     const rUnit = ref.rateUnit.value;
     const kg = toKg(weight, wUnit);
     const ratePerKg = toRatePerKg(rate, rUnit);
-    const total = kg * ratePerKg;
+    const grossTotal = kg * ratePerKg;
+    let cutTotal = 0;
+    let cutRate = 0;
+    let cutPer = "kg";
+    if (ref.cutRate && ref.cutPer) {
+      cutRate = Math.max(0, parseFloat(ref.cutRate.value) || 0);
+      cutPer = ref.cutPer.value;
+      const cutUnitKg = KG_PER[cutPer] || 1;
+      cutTotal = (kg / cutUnitKg) * cutRate;
+    }
+    const netTotal = grossTotal - cutTotal;
 
     khataItems.push({
       id: Date.now() + "-" + Math.random().toString(36).slice(2, 7),
@@ -323,7 +327,11 @@
       wUnit,
       rate,
       rUnit,
-      total: Math.round(total)
+      cutRate,
+      cutPer,
+      grossTotal: Math.round(grossTotal),
+      cutTotal: Math.round(cutTotal),
+      total: Math.round(netTotal)
     });
     saveKhata();
     renderAll();
@@ -362,19 +370,26 @@
       const weight = Number(item.weight) || 0;
       const rate = Number(item.rate) || 0;
       const total = Number(item.total) || 0;
+      const grossTotal = item.grossTotal === undefined ? total : Number(item.grossTotal) || 0;
+      const cutTotal = Number(item.cutTotal) || 0;
+      const hasCut = cutTotal > 0;
       grand += total;
 
       const weightLabel = `${formatNumber(weight)} ${unitName(item.wUnit, lang)}`;
       const rateLabel = formatRate(rate, item.rUnit, lang);
+      const cutLabel = hasCut
+        ? `${lang === "ur" ? "کل قیمت" : "Gross"} ${formatPKR(grossTotal, lang)} · ${lang === "ur" ? "کاٹ" : "Cut"} ${formatPKR(cutTotal, lang)}`
+        : "";
+      const amountLabel = hasCut ? (lang === "ur" ? "خالص " : "Net ") : "";
       const li = document.createElement("li");
       li.className = "khata-item";
       li.innerHTML = `
         <span class="kh-icon">${icon}</span>
         <div class="kh-main">
           <div class="kh-name">${name}</div>
-          <div class="kh-sub">${weightLabel} · ${rateLabel}</div>
+          <div class="kh-sub">${weightLabel} · ${rateLabel}${cutLabel ? ` · ${cutLabel}` : ""}</div>
         </div>
-        <div class="kh-amount">${formatPKR(total, lang)}</div>
+        <div class="kh-amount">${amountLabel}${formatPKR(total, lang)}</div>
         <button class="kh-remove" type="button">✕</button>
       `;
 
@@ -470,6 +485,7 @@
     ref.crop.addEventListener("change", () => {
       setDefaultRate(lang);
       recalc(lang);
+      recalcCut(lang);
     });
     ref.weight.addEventListener("input", () => {
       recalc(lang);
@@ -478,17 +494,19 @@
     ref.rate.addEventListener("input", () => {
       ref.rate.dataset.lockedCrop = "custom";
       recalc(lang);
+      recalcCut(lang);
     });
     ref.weightUnit.addEventListener("change", () => {
       recalc(lang);
       recalcCut(lang);
     });
-    ref.rateUnit.addEventListener("change", () => recalc(lang));
-    if (ref.cutAmount && ref.cutUnit && ref.cutPer) {
-      ref.cutAmount.addEventListener("input", () => recalcCut(lang));
-      [ref.cutUnit, ref.cutPer].forEach((select) => {
-        select.addEventListener("change", () => recalcCut(lang));
-      });
+    ref.rateUnit.addEventListener("change", () => {
+      recalc(lang);
+      recalcCut(lang);
+    });
+    if (ref.cutRate && ref.cutPer) {
+      ref.cutRate.addEventListener("input", () => recalcCut(lang));
+      ref.cutPer.addEventListener("change", () => recalcCut(lang));
     }
     ref.addToKhata.addEventListener("click", () => addToKhata(lang));
     ref.clearKhata.addEventListener("click", () => clearKhata(lang));

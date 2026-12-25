@@ -10,12 +10,12 @@ Calculate a crop’s price by entering its **weight** and **rate**, and keep a r
 - 🌾 **Calculator (حساب)** — pick a crop, enter weight and rate, get the total instantly.
   - Weight units: **Kg**, **Maund (40 kg / من)**, **Ton (1000 kg)**.
   - Rate units: **per Kg** or **per Maund**.
-- ✂️ **Cut (کاٹ)** — optional within the same Calculator and reuses the entered **Weight**.
-  Manually estimate impurity deductions **per kg, per Maund, or per Ton**. See the total cut,
-  cut percentage, and net crop weight without entering the weight again.
+- ✂️ **Cut (کاٹ)** — enter a rupee deduction **per kg, per Maund, or per Ton** in the same
+  Calculator. It uses the same **Weight** and **Rate**; see **Cut** and **Net Price**. Leave the
+  Cut rate blank for no deduction.
 - 📒 **Khata (کھاتہ / ledger)** — add several crops as line items, see per-item
-  amounts and a **grand total**. Saved automatically in your browser (localStorage)
-  and shared between both language sections.
+  amounts and a **grand total**. Entries with Cut use the **Net Price**. Saved automatically
+  in your browser (localStorage) and shared between both language sections.
 - 🇵🇰 Pakistani-style number formatting (`1,23,456`) and PKR currency.
 - ⚡ **Zero build step** — plain HTML/CSS/JS, deploys straight to Vercel as a static site.
 

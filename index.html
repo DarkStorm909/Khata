@@ -73,34 +73,21 @@
 
           <p class="hint" data-role="rate-hint"></p>
 
-          <hr class="cut-divider" />
-          <h2 class="section-title">Optional Cut</h2>
-          <p class="hint cut-description">Optionally estimate impurities such as dirt, stones, or other foreign matter. This uses the weight entered above.</p>
-
           <div class="row">
             <label class="field grow">
-              <span class="label">Cut amount</span>
-              <input class="control" data-role="cut-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1" />
+              <span class="label">Cut (Rs)</span>
+              <input class="control" data-role="cut-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 15" />
             </label>
             <label class="field">
-              <span class="label">Cut unit</span>
-              <select class="control" data-role="cut-unit">
-                <option value="kg" selected>Kg</option>
-                <option value="maund">Maund (40 kg)</option>
-                <option value="ton">Ton (1000 kg)</option>
+              <span class="label">Cut per</span>
+              <select class="control" data-role="cut-per">
+                <option value="kg" selected>per Kg</option>
+                <option value="maund">per Maund</option>
+                <option value="ton">per Ton</option>
               </select>
             </label>
           </div>
-
-          <label class="field">
-            <span class="label">Cut per</span>
-            <select class="control" data-role="cut-per">
-              <option value="maund" selected>per Maund</option>
-              <option value="kg">per Kg</option>
-              <option value="ton">per Ton</option>
-            </select>
-          </label>
-          <p class="hint">Leave blank if not needed. Example: 1 kg of cut for every Maund.</p>
+          <p class="hint">Cut is deducted from the price. Example: Rs 15 per kg or Rs 300 per Maund. Leave blank for no cut.</p>
         </div>
 
         <div class="result card" id="result">
@@ -108,17 +95,15 @@
           <span class="result-amount" data-role="total" aria-live="polite">Rs 0</span>
           <div class="breakdown" data-role="breakdown"></div>
 
-          <div class="cut-result" data-role="cut-result" hidden>
-            <span class="result-label">Total Cut</span>
-            <span class="result-amount" data-role="cut-total" aria-live="polite">0 kg</span>
+          <div class="cut-result" data-role="cut-result">
             <div class="cut-stats">
               <div class="cut-stat">
-                <span>Cut percentage</span>
-                <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+                <span>Cut</span>
+                <strong data-role="cut-total" aria-live="polite">Rs 0</strong>
               </div>
               <div class="cut-stat">
-                <span>Net crop weight</span>
-                <strong data-role="cut-net" aria-live="polite">0 kg</strong>
+                <span>Net Price</span>
+                <strong data-role="net-price" aria-live="polite">Rs 0</strong>
               </div>
             </div>
             <div class="breakdown" data-role="cut-breakdown"></div>
@@ -213,34 +198,21 @@
 
           <p class="hint" data-role="rate-hint"></p>
 
-          <hr class="cut-divider" />
-          <h2 class="section-title">اختیاری کاٹ</h2>
-          <p class="hint cut-description">اختیاری: فصل میں مٹی، پتھر یا دوسری غیر مطلوبہ چیزوں کا دستی اندازہ لگائیں۔ یہ اوپر دیے گئے وزن کے مطابق حساب کرے گا۔</p>
-
           <div class="row">
             <label class="field grow">
-              <span class="label">کاٹ کی مقدار</span>
-              <input class="control" data-role="cut-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 1" />
+              <span class="label">کاٹ (روپے)</span>
+              <input class="control" data-role="cut-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 15" />
             </label>
             <label class="field">
-              <span class="label">کاٹ کا یونٹ</span>
-              <select class="control" data-role="cut-unit">
-                <option value="kg" selected>کلوگرام</option>
-                <option value="maund">من (40 کلوگرام)</option>
-                <option value="ton">ٹن (1000 کلوگرام)</option>
+              <span class="label">کاٹ فی</span>
+              <select class="control" data-role="cut-per">
+                <option value="kg" selected>فی کلوگرام</option>
+                <option value="maund">فی من</option>
+                <option value="ton">فی ٹن</option>
               </select>
             </label>
           </div>
-
-          <label class="field">
-            <span class="label">کاٹ فی</span>
-            <select class="control" data-role="cut-per">
-              <option value="maund" selected>فی من</option>
-              <option value="kg">فی کلوگرام</option>
-              <option value="ton">فی ٹن</option>
-            </select>
-          </label>
-          <p class="hint">ضرورت نہ ہو تو خالی چھوڑ دیں۔ مثال: ہر من پر 1 کلوگرام کاٹ۔</p>
+          <p class="hint">کاٹ قیمت سے منہا ہوتا ہے۔ مثال: 15 روپے فی کلوگرام یا 300 روپے فی من۔ ضرورت نہ ہو تو خالی چھوڑ دیں۔</p>
         </div>
 
         <div class="result card" id="result-ur">
@@ -248,17 +220,15 @@
           <span class="result-amount" data-role="total" aria-live="polite">0 روپے</span>
           <div class="breakdown" data-role="breakdown"></div>
 
-          <div class="cut-result" data-role="cut-result" hidden>
-            <span class="result-label">کل کاٹ</span>
-            <span class="result-amount" data-role="cut-total" aria-live="polite">0 کلوگرام</span>
+          <div class="cut-result" data-role="cut-result">
             <div class="cut-stats">
               <div class="cut-stat">
-                <span>کاٹ فیصد</span>
-                <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+                <span>کاٹ</span>
+                <strong data-role="cut-total" aria-live="polite">0 روپے</strong>
               </div>
               <div class="cut-stat">
-                <span>خالص فصل کا وزن</span>
-                <strong data-role="cut-net" aria-live="polite">0 کلوگرام</strong>
+                <span>خالص قیمت</span>
+                <strong data-role="net-price" aria-live="polite">0 روپے</strong>
               </div>
             </div>
             <div class="breakdown" data-role="cut-breakdown"></div>
