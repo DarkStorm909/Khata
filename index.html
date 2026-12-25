@@ -133,7 +133,7 @@
         <div class="card">
           <div class="khata-head">
             <h2>Khata</h2>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 Clear</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 Delete all</button>
           </div>
           <div data-role="khata-empty" class="empty">
             <p>No items yet. Tap <b>“Add Khata”</b> to open the Calculation and save your first record.</p>
@@ -143,6 +143,12 @@
             <span>Grand Total</span>
             <strong data-role="grand-total-amount" aria-live="polite">Rs 0</strong>
           </div>
+          <details class="deleted-calculations" data-role="deleted-panel">
+            <summary>🗑 Deleted Calculations <span class="badge" data-role="deleted-count">0</span></summary>
+            <p class="hint deleted-hint">Deleted calculations are kept for 30 days. Restore them before they are permanently removed.</p>
+            <div data-role="deleted-empty" class="empty">No deleted calculations.</div>
+            <ul data-role="deleted-list" class="khata-list deleted-list"></ul>
+          </details>
         </div>
       </section>
 
@@ -272,7 +278,7 @@
         <div class="card">
           <div class="khata-head">
             <h2>کھاتا</h2>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 صاف کریں</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 سب حذف کریں</button>
           </div>
           <div data-role="khata-empty" class="empty">
             <p>ابھی کوئی چیز شامل نہیں ہے۔ <b>“کھاتا شامل کریں”</b> دبا کر حساب کھولیں اور اپنا پہلا ریکارڈ محفوظ کریں۔</p>
@@ -282,6 +288,12 @@
             <span>کل رقم</span>
             <strong data-role="grand-total-amount" aria-live="polite">0 روپے</strong>
           </div>
+          <details class="deleted-calculations" data-role="deleted-panel">
+            <summary>🗑 حذف شدہ حسابات <span class="badge" data-role="deleted-count">0</span></summary>
+            <p class="hint deleted-hint">حذف شدہ حسابات 30 دن تک محفوظ رہتے ہیں۔ مستقل حذف ہونے سے پہلے انہیں بحال کریں۔</p>
+            <div data-role="deleted-empty" class="empty">کوئی حذف شدہ حساب نہیں ہے۔</div>
+            <ul data-role="deleted-list" class="khata-list deleted-list"></ul>
+          </details>
         </div>
       </section>
 
@@ -294,6 +306,17 @@
       </footer>
     </section>
   </main>
+
+  <dialog id="delete-confirmation" class="confirm-dialog" aria-labelledby="delete-confirmation-title" aria-describedby="delete-confirmation-message">
+    <div class="confirm-dialog-body">
+      <h2 id="delete-confirmation-title" data-role="delete-dialog-title">Delete calculation?</h2>
+      <p id="delete-confirmation-message" data-role="delete-dialog-message"></p>
+      <div class="confirm-dialog-actions">
+        <button class="btn btn-ghost" type="button" data-action="cancel-delete">Cancel</button>
+        <button class="btn btn-danger" type="button" data-action="confirm-delete">Confirm Delete</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="crops.js"></script>
   <script src="app.js"></script>

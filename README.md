@@ -14,6 +14,10 @@ add another record — all in Pakistani Rupees (Rs).
   on an existing Khata entry. Recordings are optional; Save Khata works without them.
   Audio is stored in the browser with its Khata record (IndexedDB), while the record
   details remain in localStorage. Microphone permission is requested only when recording.
+- 🗑 **Confirmed, reversible deletion** — every deletion asks for confirmation first.
+  Deleted calculations move into **Deleted Calculations** inside Khata (not a third main
+  section), where they can be restored. They are kept for up to **30 days**; expired
+  records and their audio are then permanently removed. Delete all uses the same flow.
 - 🌾 **Calculation (حساب)** — pick a crop, enter weight and rate, get the total instantly.
   - Weight units: **Kg**, **Maund (40 kg / من)**, **Ton (1000 kg)**.
   - Rate units: **per Kg** or **per Maund**.
@@ -22,7 +26,8 @@ add another record — all in Pakistani Rupees (Rs).
   **Net Amount**. Leave the Cut rate blank for no deduction.
 - 📒 **Khata ledger** — add several crops as line items, see per-item amounts and a
   **grand total**. Entries with Cut use the **Net Price**. Saved automatically in your
-  browser and shared between both language sections; removing an entry also removes its audio.
+  browser and shared between both language sections. Soft-deleted entries and their audio
+  remain available for restoration during the 30-day retention period.
 - 🇵🇰 Pakistani-style number formatting (`1,23,456`) and PKR currency.
 - ⚡ **Zero build step** — plain HTML/CSS/JS, deploys straight to Vercel as a static site.
 

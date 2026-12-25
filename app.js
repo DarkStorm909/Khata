@@ -7,7 +7,10 @@
 
   const KG_PER = { kg: 1, maund: 40, ton: 1000 };
   const STORAGE_KEY = "khata.items.v1";
+  const DELETED_STORAGE_KEY = "khata.deleted.v1";
   const LANGUAGE_KEY = "khata.language.v1";
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  const RETENTION_MS = 30 * DAY_MS;
   const DB_NAME = "khata-voice-v1";
   const DB_STORE = "recordings";
 
@@ -15,6 +18,7 @@
     en: document.querySelector("#english-section"),
     ur: document.querySelector("#urdu-section")
   };
+  const deleteDialog = document.querySelector("#delete-confirmation");
 
   const TEXT = {
     en: {
@@ -22,8 +26,15 @@
       description: "Khata — a simple crop price calculator for popular crops in Pakistan. Calculate crop prices by weight in PKR.",
       language: "Language",
       invalid: "Please enter a valid crop, weight and rate first.",
-      clearConfirm: "Clear all items from the Khata?",
-      remove: "Remove",
+      remove: "Delete calculation",
+      deleteTitle: "Delete calculation?",
+      deleteAllTitle: "Delete all calculations?",
+      deleteConfirm: "Move this calculation to Deleted Calculations? You can restore it for up to 30 days.",
+      deleteAllConfirm: "Move all calculations to Deleted Calculations? You can restore them for up to 30 days.",
+      confirmDelete: "Confirm Delete",
+      cancel: "Cancel",
+      restore: "↩ Restore",
+      deletedOn: "Deleted",
       record: "🎤 Record",
       stop: "■ Stop",
       clearRecording: "🗑 Remove",
@@ -43,8 +54,15 @@
       description: "کھاتا — پاکستان میں فصلوں کی قیمت کا آسان کیلکولیٹر۔ وزن کے مطابق فصل کی قیمت پاکستانی روپوں میں معلوم کریں۔",
       language: "زبان",
       invalid: "پہلے درست فصل، وزن اور ریٹ درج کریں۔",
-      clearConfirm: "کیا آپ کھاتے سے تمام چیزیں صاف کرنا چاہتے ہیں؟",
-      remove: "ہٹائیں",
+      remove: "حساب حذف کریں",
+      deleteTitle: "کیا آپ یہ حساب حذف کرنا چاہتے ہیں؟",
+      deleteAllTitle: "کیا آپ تمام حسابات حذف کرنا چاہتے ہیں؟",
+      deleteConfirm: "اس حساب کو حذف شدہ حسابات میں منتقل کریں؟ اسے 30 دن تک بحال کیا جا سکتا ہے۔",
+      deleteAllConfirm: "تمام حسابات کو حذف شدہ حسابات میں منتقل کریں؟ انہیں 30 دن تک بحال کیا جا سکتا ہے۔",
+      confirmDelete: "حذف کی تصدیق کریں",
+      cancel: "منسوخ",
+      restore: "↩ بحال کریں",
+      deletedOn: "حذف شدہ",
       record: "🎤 ریکارڈ",
       stop: "■ روکیں",
       clearRecording: "🗑 ہٹائیں",
@@ -64,7 +82,9 @@
   const state = { language: "en", view: "khata" };
   const refs = {};
   let khataItems = loadKhata();
+  let deletedItems = loadDeleted();
   let savingKhata = false;
+  let pendingDeletion = null;
 
   const recording = {
     recorder: null,
@@ -174,6 +194,23 @@
     }
   }
 
+  function loadDeleted() {
+    try {
+      const raw = localStorage.getItem(DELETED_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item) => item && typeof item === "object")
+        .map((item) => {
+          const timestamp = Number(item.deletedAt);
+          const hasTimestamp = item.deletedAt !== undefined && item.deletedAt !== null && Number.isFinite(timestamp);
+          return Object.assign({}, item, { deletedAt: hasTimestamp ? timestamp : Date.now() });
+        });
+    } catch (e) {
+      return [];
+    }
+  }
+
   function saveKhata() {
     try {
       // Audio blobs live in IndexedDB; only lightweight record metadata is
@@ -182,6 +219,30 @@
     } catch (e) {
       /* The current session still works if storage is unavailable. */
     }
+  }
+
+  function saveDeleted() {
+    try {
+      localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(deletedItems));
+    } catch (e) {
+      /* Keep the in-memory deleted ledger if storage is unavailable. */
+    }
+  }
+
+  function formatDeletedDate(timestamp, lang) {
+    const date = new Date(Number(timestamp) || Date.now());
+    return date.toLocaleDateString(lang === "ur" ? "ur-PK" : "en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
+  }
+
+  function retentionLabel(timestamp, lang) {
+    const deletedAt = Number(timestamp);
+    const elapsed = Number.isFinite(deletedAt) ? Math.max(0, Date.now() - deletedAt) : 0;
+    const days = Math.max(0, Math.min(30, Math.ceil((RETENTION_MS - elapsed) / DAY_MS)));
+    return lang === "ur" ? `${formatNumber(days)} دن باقی` : `${formatNumber(days)} days left`;
   }
 
   function savedLanguage() {
@@ -264,6 +325,10 @@
         grandTotalAmount: byRole(lang, "grand-total-amount"),
         khataCount: byRole(lang, "khata-count"),
         clearKhata: byAction(lang, "clear-khata"),
+        deletedPanel: byRole(lang, "deleted-panel"),
+        deletedList: byRole(lang, "deleted-list"),
+        deletedEmpty: byRole(lang, "deleted-empty"),
+        deletedCount: byRole(lang, "deleted-count"),
         rateGuide: byRole(lang, "rate-guide"),
         cutResult: byRole(lang, "cut-result"),
         cutRate: byRole(lang, "cut-rate"),
@@ -396,6 +461,7 @@
         ref.clearRecording.disabled = busy || !recording.pendingBlob;
       }
       if (ref.addToKhata) ref.addToKhata.disabled = savingKhata || busy;
+      if (ref.clearKhata) ref.clearKhata.disabled = savingKhata || busy || !khataItems.length;
       if (ref.recordingStatus) {
         if (recording.starting) ref.recordingStatus.textContent = TEXT[lang].recordingStarting;
         else if (isRecording()) ref.recordingStatus.textContent = recording.targetId ? TEXT[lang].recordingForItem : TEXT[lang].recordingActive;
@@ -421,6 +487,14 @@
             : item && item.hasRecording
               ? TEXT[lang].replaceVoice
               : TEXT[lang].addVoice;
+        });
+        ref.khataList.querySelectorAll(".kh-remove").forEach((button) => {
+          button.disabled = savingKhata || busy;
+        });
+      }
+      if (ref.deletedList) {
+        ref.deletedList.querySelectorAll(".kh-restore").forEach((button) => {
+          button.disabled = savingKhata || busy;
         });
       }
     });
@@ -617,21 +691,169 @@
     }
   }
 
-  function removeItem(id) {
-    khataItems = khataItems.filter((item) => item.id !== id);
+  function updateDeleteDialog(lang) {
+    if (!deleteDialog) return;
+    const all = pendingDeletion && pendingDeletion.all;
+    deleteDialog.lang = lang;
+    deleteDialog.dir = lang === "ur" ? "rtl" : "ltr";
+    const title = deleteDialog.querySelector('[data-role="delete-dialog-title"]');
+    const message = deleteDialog.querySelector('[data-role="delete-dialog-message"]');
+    const confirmButton = deleteDialog.querySelector('[data-action="confirm-delete"]');
+    const cancelButton = deleteDialog.querySelector('[data-action="cancel-delete"]');
+    if (title) title.textContent = all ? TEXT[lang].deleteAllTitle : TEXT[lang].deleteTitle;
+    if (message) message.textContent = all ? TEXT[lang].deleteAllConfirm : TEXT[lang].deleteConfirm;
+    if (confirmButton) confirmButton.textContent = TEXT[lang].confirmDelete;
+    if (cancelButton) cancelButton.textContent = TEXT[lang].cancel;
+  }
+
+  function requestSoftDelete(ids, all, lang) {
+    const uniqueIds = [...new Set(ids)];
+    if (!uniqueIds.length) return;
+    const language = lang || state.language;
+    if (isRecording() || recording.starting) {
+      window.alert(TEXT[language].recordingStopFirst);
+      return;
+    }
+
+    pendingDeletion = { ids: uniqueIds, all: Boolean(all) };
+    updateDeleteDialog(language);
+    if (deleteDialog && typeof deleteDialog.showModal === "function") {
+      try {
+        deleteDialog.showModal();
+        return;
+      } catch (e) {
+        // Older browsers can fall back to the native confirmation dialog.
+      }
+    }
+
+    const message = all ? TEXT[language].deleteAllConfirm : TEXT[language].deleteConfirm;
+    let confirmed = false;
+    try {
+      confirmed = typeof window.confirm === "function" && window.confirm(message);
+    } catch (e) {
+      confirmed = false;
+    }
+    pendingDeletion = null;
+    if (confirmed) softDelete(uniqueIds);
+  }
+
+  function finishDeleteConfirmation(confirmed) {
+    const request = pendingDeletion;
+    if (!request) return;
+    pendingDeletion = null;
+    if (deleteDialog && deleteDialog.open && typeof deleteDialog.close === "function") {
+      deleteDialog.close();
+    }
+    if (confirmed) softDelete(request.ids);
+  }
+
+  function softDelete(ids) {
+    const idSet = new Set(ids);
+    const moving = khataItems.filter((item) => idSet.has(item.id));
+    if (!moving.length) return;
+    const deletedAt = Date.now();
+    khataItems = khataItems.filter((item) => !idSet.has(item.id));
+    moving.forEach((item) => {
+      deletedItems = deletedItems.filter((deleted) => deleted.id !== item.id);
+      deletedItems.push(Object.assign({}, item, { deletedAt }));
+    });
     saveKhata();
+    saveDeleted();
     renderAll();
-    deleteRecording(id).catch(() => {});
+    Object.keys(sections).forEach((lang) => {
+      if (refs[lang].deletedPanel) refs[lang].deletedPanel.open = true;
+    });
+  }
+
+  function removeItem(id, lang) {
+    requestSoftDelete([id], false, lang);
   }
 
   function clearKhata(lang) {
     if (!khataItems.length) return;
-    if (!window.confirm(TEXT[lang].clearConfirm)) return;
-    const ids = khataItems.map((item) => item.id);
-    khataItems = [];
+    requestSoftDelete(khataItems.map((item) => item.id), true, lang);
+  }
+
+  function restoreItem(id) {
+    if (isRecording() || recording.starting) {
+      window.alert(TEXT[state.language].recordingStopFirst);
+      return;
+    }
+    const purged = purgeExpiredDeleted();
+    const index = deletedItems.findIndex((item) => item.id === id);
+    if (index < 0 || khataItems.some((item) => item.id === id)) {
+      if (purged) renderAll();
+      return;
+    }
+    const item = deletedItems[index];
+    deletedItems.splice(index, 1);
+    delete item.deletedAt;
+    khataItems.push(item);
     saveKhata();
+    saveDeleted();
     renderAll();
-    ids.forEach((id) => deleteRecording(id).catch(() => {}));
+  }
+
+  function purgeExpiredDeleted() {
+    const now = Date.now();
+    const expired = deletedItems.filter((item) => now - Number(item.deletedAt) >= RETENTION_MS);
+    if (!expired.length) return false;
+    const expiredIds = new Set(expired.map((item) => item.id));
+    deletedItems = deletedItems.filter((item) => !expiredIds.has(item.id));
+    saveDeleted();
+    // Audio is deleted only after the 30-day retention period, not on soft delete.
+    expired.forEach((item) => deleteRecording(item.id).catch(() => {}));
+    return true;
+  }
+
+  function createKhataItem(item, lang, isDeleted) {
+    const crop = cropById(item.cropId);
+    const name = localizedCropName(crop, lang, item);
+    const icon = crop ? crop.icon : item.icon || "🌾";
+    const weight = Number(item.weight) || 0;
+    const rate = Number(item.rate) || 0;
+    const total = Number(item.total) || 0;
+    const grossTotal = item.grossTotal === undefined ? total : Number(item.grossTotal) || 0;
+    const cutTotal = Number(item.cutTotal) || 0;
+    const hasCut = cutTotal > 0;
+    const hasRecording = Boolean(item.hasRecording);
+    const weightLabel = `${formatNumber(weight)} ${unitName(item.wUnit || "kg", lang)}`;
+    const rateLabel = formatRate(rate, item.rUnit || "maund", lang);
+    const cutLabel = hasCut
+      ? `${lang === "ur" ? "کل قیمت" : "Gross"} ${formatPKR(grossTotal, lang)} · ${lang === "ur" ? "کاٹ" : "Cut"} ${formatPKR(cutTotal, lang)}`
+      : "";
+    const amountLabel = hasCut ? (lang === "ur" ? "خالص " : "Net ") : "";
+    const voiceLabel = hasRecording ? TEXT[lang].replaceVoice : TEXT[lang].addVoice;
+    const audio = hasRecording ? `<audio controls data-audio-id="${item.id}" hidden></audio>` : "";
+    const recordingControls = isDeleted
+      ? (hasRecording ? `<div class="kh-recording">${audio}</div>` : "")
+      : `<div class="kh-recording">${audio}<button class="kh-voice-button" type="button" data-action="record-item" data-id="${item.id}">${voiceLabel}</button></div>`;
+    const deletedMeta = isDeleted
+      ? `<div class="kh-deleted-meta">${TEXT[lang].deletedOn} ${formatDeletedDate(item.deletedAt, lang)} · ${retentionLabel(item.deletedAt, lang)}</div>`
+      : "";
+    const action = isDeleted
+      ? `<button class="kh-restore" type="button" data-action="restore-item" data-id="${item.id}">${TEXT[lang].restore}</button>`
+      : `<button class="kh-remove" type="button">🗑</button>`;
+    const li = document.createElement("li");
+    li.className = isDeleted ? "khata-item deleted-item" : "khata-item";
+    li.innerHTML = `
+      <span class="kh-icon">${icon}</span>
+      <div class="kh-main">
+        <div class="kh-name">${name}</div>
+        <div class="kh-sub">${weightLabel} · ${rateLabel}${cutLabel ? ` · ${cutLabel}` : ""}</div>
+        ${deletedMeta}
+        ${recordingControls}
+      </div>
+      <div class="kh-amount">${amountLabel}${formatPKR(total, lang)}</div>
+      ${action}
+    `;
+    if (!isDeleted) {
+      const removeButton = li.querySelector(".kh-remove");
+      removeButton.title = TEXT[lang].remove;
+      removeButton.setAttribute("aria-label", TEXT[lang].remove);
+      removeButton.addEventListener("click", () => removeItem(item.id, lang));
+    }
+    return li;
   }
 
   function renderKhata(lang) {
@@ -641,51 +863,24 @@
     ref.khataEmpty.hidden = hasItems;
     ref.grandTotal.hidden = !hasItems;
     ref.khataList.innerHTML = "";
+    if (ref.clearKhata) ref.clearKhata.disabled = !hasItems || savingKhata || isRecording() || recording.starting;
     if (!hasItems) return;
 
     let grand = 0;
     khataItems.forEach((item) => {
-      const crop = cropById(item.cropId);
-      const name = localizedCropName(crop, lang, item);
-      const icon = crop ? crop.icon : item.icon || "🌾";
-      const weight = Number(item.weight) || 0;
-      const rate = Number(item.rate) || 0;
-      const total = Number(item.total) || 0;
-      const grossTotal = item.grossTotal === undefined ? total : Number(item.grossTotal) || 0;
-      const cutTotal = Number(item.cutTotal) || 0;
-      const hasCut = cutTotal > 0;
-      const hasRecording = Boolean(item.hasRecording);
-      grand += total;
-
-      const weightLabel = `${formatNumber(weight)} ${unitName(item.wUnit || "kg", lang)}`;
-      const rateLabel = formatRate(rate, item.rUnit || "maund", lang);
-      const cutLabel = hasCut
-        ? `${lang === "ur" ? "کل قیمت" : "Gross"} ${formatPKR(grossTotal, lang)} · ${lang === "ur" ? "کاٹ" : "Cut"} ${formatPKR(cutTotal, lang)}`
-        : "";
-      const amountLabel = hasCut ? (lang === "ur" ? "خالص " : "Net ") : "";
-      const voiceLabel = hasRecording ? TEXT[lang].replaceVoice : TEXT[lang].addVoice;
-      const li = document.createElement("li");
-      li.className = "khata-item";
-      li.innerHTML = `
-        <span class="kh-icon">${icon}</span>
-        <div class="kh-main">
-          <div class="kh-name">${name}</div>
-          <div class="kh-sub">${weightLabel} · ${rateLabel}${cutLabel ? ` · ${cutLabel}` : ""}</div>
-          <div class="kh-recording">
-            ${hasRecording ? `<audio controls data-audio-id="${item.id}" hidden></audio>` : ""}
-            <button class="kh-voice-button" type="button" data-action="record-item" data-id="${item.id}">${voiceLabel}</button>
-          </div>
-        </div>
-        <div class="kh-amount">${amountLabel}${formatPKR(total, lang)}</div>
-        <button class="kh-remove" type="button">✕</button>
-      `;
-      const removeButton = li.querySelector(".kh-remove");
-      removeButton.title = TEXT[lang].remove;
-      removeButton.setAttribute("aria-label", TEXT[lang].remove);
-      removeButton.addEventListener("click", () => removeItem(item.id));
-      ref.khataList.appendChild(li);
+      grand += Number(item.total) || 0;
+      ref.khataList.appendChild(createKhataItem(item, lang, false));
     });
     ref.grandTotalAmount.textContent = formatPKR(grand, lang);
+  }
+
+  function renderDeletedKhata(lang) {
+    const ref = refs[lang];
+    if (!ref.deletedList) return;
+    if (ref.deletedCount) ref.deletedCount.textContent = deletedItems.length;
+    if (ref.deletedEmpty) ref.deletedEmpty.hidden = deletedItems.length > 0;
+    ref.deletedList.innerHTML = "";
+    deletedItems.forEach((item) => ref.deletedList.appendChild(createKhataItem(item, lang, true)));
   }
 
   function renderRateGuide(lang) {
@@ -701,6 +896,7 @@
     revokeAudioPlayers();
     Object.keys(sections).forEach((lang) => {
       renderKhata(lang);
+      renderDeletedKhata(lang);
       renderRateGuide(lang);
     });
     updateRecordingUI();
@@ -759,6 +955,7 @@
     if (description) description.content = TEXT[lang].description;
     updateLanguageSwitch();
     updateRecordingUI();
+    if (pendingDeletion) updateDeleteDialog(lang);
     switchView(state.view);
   }
 
@@ -803,6 +1000,12 @@
         else startRecording(lang, button.dataset.id);
       });
     }
+    if (ref.deletedList) {
+      ref.deletedList.addEventListener("click", (event) => {
+        const button = event.target.closest ? event.target.closest('[data-action="restore-item"]') : null;
+        if (button) restoreItem(button.dataset.id);
+      });
+    }
     ref.addToKhata.addEventListener("click", () => addToKhata(lang));
     ref.clearKhata.addEventListener("click", () => clearKhata(lang));
     sections[lang].querySelectorAll(".tab[data-view]").forEach((tab) => {
@@ -810,8 +1013,23 @@
     });
   }
 
+  function setupDeleteDialog() {
+    if (!deleteDialog) return;
+    const confirmButton = deleteDialog.querySelector('[data-action="confirm-delete"]');
+    const cancelButton = deleteDialog.querySelector('[data-action="cancel-delete"]');
+    if (confirmButton) confirmButton.addEventListener("click", () => finishDeleteConfirmation(true));
+    if (cancelButton) cancelButton.addEventListener("click", () => finishDeleteConfirmation(false));
+    deleteDialog.addEventListener("cancel", () => { pendingDeletion = null; });
+    deleteDialog.addEventListener("close", () => { pendingDeletion = null; });
+    updateDeleteDialog(state.language);
+  }
+
   function init() {
     cacheRefs();
+    // Expired records are removed on startup, even if the app was closed for
+    // longer than the retention period.
+    purgeExpiredDeleted();
+    setupDeleteDialog();
     Object.keys(sections).forEach((lang) => {
       populateCrops(lang);
       setDefaultRate(lang);
@@ -825,6 +1043,9 @@
       button.addEventListener("click", () => switchLanguage(button.dataset.language));
     });
     switchLanguage(savedLanguage());
+    window.setInterval(() => {
+      if (purgeExpiredDeleted()) renderAll();
+    }, 60 * 60 * 1000);
   }
 
   if (document.readyState === "loading") {
