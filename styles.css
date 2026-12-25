@@ -15,6 +15,8 @@
 
 * { box-sizing: border-box; }
 
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   padding: 0;
@@ -29,6 +31,39 @@ html, body {
   font-family: "Noto Naskh Urdu", "Jameel Noori Nastaleeq", serif;
   font-weight: 600;
 }
+
+/* Language section buttons */
+.language-switch {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  background: rgba(244, 248, 244, 0.96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+.language-button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--green-700);
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.language-button.active {
+  background: var(--green-700);
+  color: #fff;
+  border-color: var(--green-700);
+}
+.language-button[data-language="ur"] { font-family: "Noto Naskh Urdu", "Jameel Noori Nastaleeq", serif; }
 
 /* Header */
 .app-header {
@@ -84,7 +119,11 @@ html, body {
 }
 
 /* Layout */
-main { max-width: 760px; margin: 16px auto; padding: 0 16px; }
+main.language-sections { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+.language-section { width: 100%; }
+.language-section > .app-header { margin: 0 -16px; }
+.language-section > .tabs { padding: 0; }
+.language-section > .app-footer { padding: 0; }
 .view[hidden] { display: none; }
 .card {
   background: var(--card);
@@ -116,6 +155,25 @@ main { max-width: 760px; margin: 16px auto; padding: 0 16px; }
   box-shadow: 0 0 0 3px var(--green-100);
 }
 select.control { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235d6b62' d='M6 8 0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+input[type="number"] { direction: ltr; }
+
+/* Urdu is a complete right-to-left interface, not just translated labels. */
+.language-section[lang="ur"] {
+  font-family: "Noto Naskh Urdu", "Jameel Noori Nastaleeq", "Segoe UI", serif;
+}
+.language-section[lang="ur"] .control,
+.language-section[lang="ur"] .btn,
+.language-section[lang="ur"] .tab,
+.language-section[lang="ur"] .language-button {
+  font-family: inherit;
+}
+.language-section[dir="rtl"] select.control {
+  background-position: left 12px center;
+  padding-right: 12px;
+  padding-left: 32px;
+}
+.language-section[dir="rtl"] input[type="number"] { text-align: right; }
+.language-section[dir="rtl"] .result-amount { letter-spacing: 0; }
 
 .hint { font-size: 0.78rem; color: var(--muted); margin: 0; }
 

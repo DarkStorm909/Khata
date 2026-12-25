@@ -1,110 +1,214 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Khata — a simple crop price calculator for popular crops in Pakistan. Calculate crop prices by weight in PKR." />
   <meta name="theme-color" content="#1f7a3d" />
-  <title>Khata — فصل کیلکولیٹر | Crop Price Calculator (Pakistan)</title>
+  <title>Khata — Crop Price Calculator (Pakistan)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Urdu:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <span class="brand-logo">🌾</span>
-      <div>
-        <h1>Khata <span class="urdu">کھاتہ</span></h1>
-        <p class="tagline">Crop Price Calculator · Pakistan · فصل کیلکولیٹر</p>
-      </div>
-    </div>
-  </header>
-
-  <nav class="tabs" role="tablist">
-    <button class="tab active" id="tab-calc" role="tab" aria-selected="true" data-view="calc">🧮 Calculator <span class="urdu">حساب</span></button>
-    <button class="tab" id="tab-khata" role="tab" aria-selected="false" data-view="khata">
-      📒 Khata <span class="urdu">کھاتہ</span> <span class="badge" id="khata-count">0</span>
-    </button>
+  <!-- Language section buttons stay at the top of the page. -->
+  <nav class="language-switch" role="tablist" aria-label="Language">
+    <button class="language-button active" type="button" role="tab" aria-selected="true" data-language="en" lang="en">English</button>
+    <button class="language-button" type="button" role="tab" aria-selected="false" data-language="ur" lang="en">Urdu</button>
   </nav>
 
-  <main>
-    <!-- ===================== CALCULATOR VIEW ===================== -->
-    <section id="view-calc" class="view active" role="tabpanel" aria-labelledby="tab-calc">
-      <div class="card">
-        <label class="field">
-          <span class="label">Crop <span class="urdu">فصل</span></span>
-          <select id="crop" class="control"></select>
-        </label>
+  <main class="language-sections">
+    <!-- ===================== FULL ENGLISH SECTION ===================== -->
+    <section id="english-section" class="language-section" lang="en" dir="ltr">
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-logo">🌾</span>
+          <div>
+            <h1>Khata</h1>
+            <p class="tagline">Crop Price Calculator · Pakistan</p>
+          </div>
+        </div>
+      </header>
 
-        <div class="row">
-          <label class="field grow">
-            <span class="label">Weight <span class="urdu">وزن</span></span>
-            <input id="weight" class="control" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" />
-          </label>
+      <nav class="tabs" role="tablist" aria-label="Calculator sections">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="calc">🧮 Calculator</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="khata">
+          📒 Khata <span class="badge" data-role="khata-count">0</span>
+        </button>
+      </nav>
+
+      <section class="view active" data-panel="calc" role="tabpanel">
+        <div class="card">
           <label class="field">
-            <span class="label">Unit</span>
-            <select id="weight-unit" class="control">
-              <option value="kg">Kg</option>
-              <option value="maund" selected>Maund (40 kg)</option>
-              <option value="ton">Ton (1000 kg)</option>
-            </select>
+            <span class="label">Crop</span>
+            <select class="control" data-role="crop"></select>
           </label>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Weight</span>
+              <input class="control" data-role="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" />
+            </label>
+            <label class="field">
+              <span class="label">Unit</span>
+              <select class="control" data-role="weight-unit">
+                <option value="kg">Kg</option>
+                <option value="maund" selected>Maund (40 kg)</option>
+                <option value="ton">Ton (1000 kg)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Rate</span>
+              <input class="control" data-role="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 3900" />
+            </label>
+            <label class="field">
+              <span class="label">Per</span>
+              <select class="control" data-role="rate-unit">
+                <option value="maund" selected>per Maund</option>
+                <option value="kg">per Kg</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="hint" data-role="rate-hint"></p>
         </div>
 
-        <div class="row">
-          <label class="field grow">
-            <span class="label">Rate <span class="urdu">ریٹ</span></span>
-            <input id="rate" class="control" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 3900" />
-          </label>
-          <label class="field">
-            <span class="label">Per</span>
-            <select id="rate-unit" class="control">
-              <option value="maund" selected>per Maund</option>
-              <option value="kg">per Kg</option>
-            </select>
-          </label>
+        <div class="result card" id="result">
+          <span class="result-label">Total Price</span>
+          <span class="result-amount" data-role="total" aria-live="polite">Rs 0</span>
+          <div class="breakdown" data-role="breakdown"></div>
         </div>
 
-        <p class="hint" id="rate-hint"></p>
-      </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ Add to Khata</button>
+        </div>
+      </section>
 
-      <div class="result card" id="result">
-        <span class="result-label">Total Price <span class="urdu">کل رقم</span></span>
-        <span class="result-amount" id="total">Rs 0</span>
-        <div class="breakdown" id="breakdown"></div>
-      </div>
+      <section class="view" data-panel="khata" role="tabpanel" hidden>
+        <div class="card">
+          <div class="khata-head">
+            <h2>Ledger</h2>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 Clear</button>
+          </div>
+          <div data-role="khata-empty" class="empty">
+            <p>No items yet. Use the <b>Calculator</b> and tap <b>“Add to Khata”</b> to build your crop sale record.</p>
+          </div>
+          <ul data-role="khata-list" class="khata-list"></ul>
+          <div data-role="grand-total" class="grand-total" hidden>
+            <span>Grand Total</span>
+            <strong data-role="grand-total-amount" aria-live="polite">Rs 0</strong>
+          </div>
+        </div>
+      </section>
 
-      <div class="actions">
-        <button class="btn btn-primary" id="add-to-khata">➕ Add to Khata <span class="urdu">کھاتے میں شامل کریں</span></button>
-      </div>
+      <footer class="app-footer">
+        <p>Rates shown are <b>illustrative defaults</b> — edit them to match today’s mandi/market price. Prices in Pakistani Rupees (Rs).</p>
+        <details>
+          <summary>Default rate guide (per Maund)</summary>
+          <div data-role="rate-guide" class="rate-guide"></div>
+        </details>
+      </footer>
     </section>
 
-    <!-- ===================== KHATA / LEDGER VIEW ===================== -->
-    <section id="view-khata" class="view" role="tabpanel" aria-labelledby="tab-khata" hidden>
-      <div class="card">
-        <div class="khata-head">
-          <h2>Ledger <span class="urdu">کھاتہ</span></h2>
-          <button class="btn btn-ghost btn-sm" id="clear-khata">🗑 Clear</button>
+    <!-- ===================== FULL URDU SECTION ===================== -->
+    <section id="urdu-section" class="language-section" lang="ur" dir="rtl" hidden>
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-logo">🌾</span>
+          <div>
+            <h1>کھاتہ</h1>
+            <p class="tagline">فصل کی قیمت کا کیلکولیٹر · پاکستان</p>
+          </div>
         </div>
-        <div id="khata-empty" class="empty">
-          <p>No items yet. Use the <b>Calculator</b> and tap <b>“Add to Khata”</b> to build your crop sale record.</p>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="حساب کے حصے">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="calc">🧮 حساب</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="khata">
+          📒 کھاتہ <span class="badge" data-role="khata-count">0</span>
+        </button>
+      </nav>
+
+      <section class="view active" data-panel="calc" role="tabpanel">
+        <div class="card">
+          <label class="field">
+            <span class="label">فصل</span>
+            <select class="control" data-role="crop"></select>
+          </label>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">وزن</span>
+              <input class="control" data-role="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 50" />
+            </label>
+            <label class="field">
+              <span class="label">یونٹ</span>
+              <select class="control" data-role="weight-unit">
+                <option value="kg">کلوگرام</option>
+                <option value="maund" selected>من (40 کلوگرام)</option>
+                <option value="ton">ٹن (1000 کلوگرام)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">ریٹ</span>
+              <input class="control" data-role="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 3900" />
+            </label>
+            <label class="field">
+              <span class="label">فی</span>
+              <select class="control" data-role="rate-unit">
+                <option value="maund" selected>فی من</option>
+                <option value="kg">فی کلوگرام</option>
+              </select>
+            </label>
+          </div>
+
+          <p class="hint" data-role="rate-hint"></p>
         </div>
-        <ul id="khata-list" class="khata-list"></ul>
-        <div class="grand-total" id="grand-total" hidden>
-          <span>Grand Total <span class="urdu">کل رقم</span></span>
-          <strong id="grand-total-amount">Rs 0</strong>
+
+        <div class="result card" id="result-ur">
+          <span class="result-label">کل قیمت</span>
+          <span class="result-amount" data-role="total" aria-live="polite">0 روپے</span>
+          <div class="breakdown" data-role="breakdown"></div>
         </div>
-      </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ کھاتے میں شامل کریں</button>
+        </div>
+      </section>
+
+      <section class="view" data-panel="khata" role="tabpanel" hidden>
+        <div class="card">
+          <div class="khata-head">
+            <h2>کھاتہ</h2>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 صاف کریں</button>
+          </div>
+          <div data-role="khata-empty" class="empty">
+            <p>ابھی کوئی چیز شامل نہیں ہے۔ <b>حساب</b> والے حصے میں فصل، وزن اور ریٹ درج کریں، پھر <b>“کھاتے میں شامل کریں”</b> دبائیں۔</p>
+          </div>
+          <ul data-role="khata-list" class="khata-list"></ul>
+          <div data-role="grand-total" class="grand-total" hidden>
+            <span>کل رقم</span>
+            <strong data-role="grand-total-amount" aria-live="polite">0 روپے</strong>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <p>دکھائے گئے ریٹ <b>صرف مثال کے طور پر</b> ہیں — انہیں آج کے منڈی/مارکیٹ ریٹ کے مطابق تبدیل کریں۔ قیمتیں پاکستانی روپوں میں ہیں۔</p>
+        <details>
+          <summary>ڈیفالٹ ریٹ گائیڈ (فی من)</summary>
+          <div data-role="rate-guide" class="rate-guide"></div>
+        </details>
+      </footer>
     </section>
   </main>
-
-  <footer class="app-footer">
-    <p>Rates shown are <b>illustrative defaults</b> — edit them to match today’s mandi/market price. Prices in Pakistani Rupees (Rs).</p>
-    <details>
-      <summary>Default rate guide (per Maund · من)</summary>
-      <div id="rate-guide" class="rate-guide"></div>
-    </details>
-  </footer>
 
   <script src="crops.js"></script>
   <script src="app.js"></script>

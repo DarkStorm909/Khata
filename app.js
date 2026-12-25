@@ -1,5 +1,6 @@
 /* Khata — Crop Price Calculator (Pakistan)
  * Vanilla JS, no build step required.
+ * The English and Urdu sections share one saved Khata ledger.
  */
 (function () {
   "use strict";
@@ -7,146 +8,257 @@
   // --- Constants -----------------------------------------------------------
   const KG_PER = { kg: 1, maund: 40, ton: 1000 };
   const STORAGE_KEY = "khata.items.v1";
+  const LANGUAGE_KEY = "khata.language.v1";
+
+  const sections = {
+    en: document.querySelector("#english-section"),
+    ur: document.querySelector("#urdu-section")
+  };
+
+  const TEXT = {
+    en: {
+      title: "Khata — Crop Price Calculator (Pakistan)",
+      description: "Khata — a simple crop price calculator for popular crops in Pakistan. Calculate crop prices by weight in PKR.",
+      language: "Language",
+      english: "English",
+      urdu: "Urdu",
+      invalid: "Please enter a valid crop, weight and rate first.",
+      clearConfirm: "Clear all items from the Khata?",
+      remove: "Remove"
+    },
+    ur: {
+      title: "کھاتہ — فصل کی قیمت کا کیلکولیٹر (پاکستان)",
+      description: "کھاتہ — پاکستان میں فصلوں کی قیمت کا آسان کیلکولیٹر۔ وزن کے مطابق فصل کی قیمت پاکستانی روپوں میں معلوم کریں۔",
+      language: "زبان",
+      english: "انگریزی",
+      urdu: "اردو",
+      invalid: "پہلے درست فصل، وزن اور ریٹ درج کریں۔",
+      clearConfirm: "کیا آپ کھاتے سے تمام چیزیں صاف کرنا چاہتے ہیں؟",
+      remove: "ہٹائیں"
+    }
+  };
+
+  const state = { language: "en", view: "calc" };
+  const refs = {};
+  let khataItems = loadKhata();
 
   // --- Helpers -------------------------------------------------------------
-  const $ = (sel) => document.querySelector(sel);
-  const cropById = (id) => (window.CROPS || []).find((c) => c.id === id);
+  function byRole(lang, role) {
+    return sections[lang].querySelector(`[data-role="${role}"]`);
+  }
+
+  function byAction(lang, action) {
+    return sections[lang].querySelector(`[data-action="${action}"]`);
+  }
+
+  function cropById(id) {
+    return (window.CROPS || []).find((crop) => crop.id === id);
+  }
 
   function toKg(weight, unit) {
     return (Number(weight) || 0) * (KG_PER[unit] || 1);
   }
-  // rate is given per `unit`; convert to per-kg
+
+  // Convert a rate supplied per kg/maund/ton into a rate per kg.
   function toRatePerKg(rate, unit) {
-    const f = KG_PER[unit] || 1;
-    return f === 0 ? 0 : (Number(rate) || 0) / f;
+    const factor = KG_PER[unit] || 1;
+    return factor === 0 ? 0 : (Number(rate) || 0) / factor;
   }
 
-  // Pakistani / Indian style grouping: 1,23,456
-  function formatPKR(amount) {
-    const rounded = Math.round(Number(amount) || 0);
-    const neg = rounded < 0;
-    const s = Math.abs(rounded).toString();
+  function formatNumber(value) {
+    const number = Number(value);
+    if (!Number.isFinite(number)) return "0";
+    return number.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  }
+
+  // Pakistani / Indian style grouping: 1,23,456.
+  function groupInteger(value) {
+    const s = Math.abs(value).toString();
     const last3 = s.slice(-3);
     const rest = s.slice(0, -3);
-    const grouped = rest
+    return rest
       ? rest.replace(/\B(?=(\d{2})+(?!\d))/g, ",") + "," + last3
       : last3;
-    return (neg ? "-Rs " : "Rs ") + grouped;
   }
 
-  function formatWeight(kg) {
-    return (Math.round(kg * 100) / 100).toLocaleString("en-IN");
+  function formatPKR(amount, lang) {
+    const rounded = Math.round(Number(amount) || 0);
+    const sign = rounded < 0 ? "-" : "";
+    const grouped = groupInteger(rounded);
+    return lang === "ur" ? `${sign}${grouped} روپے` : `${sign}Rs ${grouped}`;
   }
 
-  // --- State ---------------------------------------------------------------
-  let khataItems = loadKhata();
+  function unitName(unit, lang) {
+    const names = {
+      en: { kg: "kg", maund: "Maund", ton: "Ton" },
+      ur: { kg: "کلوگرام", maund: "من", ton: "ٹن" }
+    };
+    return (names[lang] && names[lang][unit]) || names[lang].kg;
+  }
 
+  function formatRate(rate, unit, lang) {
+    const amount = formatNumber(rate);
+    return lang === "ur"
+      ? `${amount} روپے / ${unitName(unit, lang)}`
+      : `Rs ${amount} / ${unitName(unit, lang)}`;
+  }
+
+  function localizedCropName(crop, lang, fallback) {
+    if (crop) return lang === "ur" ? crop.urdu : crop.name;
+    if (fallback) return lang === "ur" ? fallback.urdu : fallback.name;
+    return "—";
+  }
+
+  // --- Saved state ---------------------------------------------------------
   function loadKhata() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
       return [];
     }
   }
+
   function saveKhata() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(khataItems));
     } catch (e) {
-      /* ignore quota errors */
+      /* Ignore storage quota/privacy errors; the current session still works. */
     }
   }
 
-  // --- DOM refs ------------------------------------------------------------
-  const els = {
-    crop: $("#crop"),
-    weight: $("#weight"),
-    weightUnit: $("#weight-unit"),
-    rate: $("#rate"),
-    rateUnit: $("#rate-unit"),
-    rateHint: $("#rate-hint"),
-    total: $("#total"),
-    breakdown: $("#breakdown"),
-    addToKhata: $("#add-to-khata"),
-    khataList: $("#khata-list"),
-    khataEmpty: $("#khata-empty"),
-    grandTotal: $("#grand-total"),
-    grandTotalAmount: $("#grand-total-amount"),
-    khataCount: $("#khata-count"),
-    clearKhata: $("#clear-khata"),
-    rateGuide: $("#rate-guide"),
-  };
+  function savedLanguage() {
+    try {
+      return localStorage.getItem(LANGUAGE_KEY) === "ur" ? "ur" : "en";
+    } catch (e) {
+      return "en";
+    }
+  }
+
+  // --- DOM references ------------------------------------------------------
+  function cacheRefs() {
+    Object.keys(sections).forEach((lang) => {
+      refs[lang] = {
+        crop: byRole(lang, "crop"),
+        weight: byRole(lang, "weight"),
+        weightUnit: byRole(lang, "weight-unit"),
+        rate: byRole(lang, "rate"),
+        rateUnit: byRole(lang, "rate-unit"),
+        rateHint: byRole(lang, "rate-hint"),
+        total: byRole(lang, "total"),
+        breakdown: byRole(lang, "breakdown"),
+        addToKhata: byAction(lang, "add-to-khata"),
+        khataList: byRole(lang, "khata-list"),
+        khataEmpty: byRole(lang, "khata-empty"),
+        grandTotal: byRole(lang, "grand-total"),
+        grandTotalAmount: byRole(lang, "grand-total-amount"),
+        khataCount: byRole(lang, "khata-count"),
+        clearKhata: byAction(lang, "clear-khata"),
+        rateGuide: byRole(lang, "rate-guide")
+      };
+    });
+  }
 
   // --- Calculator ----------------------------------------------------------
-  function populateCrops() {
-    els.crop.innerHTML = (window.CROPS || [])
-      .map(
-        (c) =>
-          `<option value="${c.id}">${c.icon} ${c.name} · ${c.urdu}</option>`
-      )
+  function currentCrop(lang) {
+    return cropById(refs[lang].crop.value);
+  }
+
+  function populateCrops(lang) {
+    refs[lang].crop.innerHTML = (window.CROPS || [])
+      .map((crop) => {
+        const name = lang === "ur" ? crop.urdu : crop.name;
+        return `<option value="${crop.id}">${crop.icon} ${name}</option>`;
+      })
       .join("");
   }
 
-  function currentCrop() {
-    return cropById(els.crop.value);
-  }
-
-  function syncRateDefault() {
-    const crop = currentCrop();
-    if (!crop) return;
-    // Only auto-fill the rate when the user hasn't typed a custom value,
-    // or when switching crops. We track last auto-filled crop.
-    if (els.rate.dataset.lockedCrop !== crop.id) {
-      els.rate.value = crop.ratePerMaund;
-      els.rateUnit.value = "maund";
-      els.rate.dataset.lockedCrop = crop.id;
-    }
-    els.rateHint.textContent = `Suggested market rate: ${crop.icon} ${crop.name} ≈ Rs ${crop.ratePerMaund.toLocaleString("en-IN")} per Maund (من). Edit as needed.`;
-  }
-
-  function recalc() {
-    const crop = currentCrop();
-    const weight = parseFloat(els.weight.value);
-    const rate = parseFloat(els.rate.value);
-    const wUnit = els.weightUnit.value;
-    const rUnit = els.rateUnit.value;
-
+  function updateRateHint(lang) {
+    const crop = currentCrop(lang);
     if (!crop) {
-      els.total.textContent = "Rs 0";
-      els.breakdown.innerHTML = "";
+      refs[lang].rateHint.textContent = "";
       return;
     }
 
-    const kg = toKg(weight, wUnit);
-    const ratePerKg = toRatePerKg(rate, rUnit);
+    if (lang === "ur") {
+      refs[lang].rateHint.textContent = `تجویز کردہ مارکیٹ ریٹ: ${crop.icon} ${crop.urdu} ≈ ${formatNumber(crop.ratePerMaund)} روپے فی من (40 کلوگرام)۔ ضرورت کے مطابق تبدیل کریں۔`;
+    } else {
+      refs[lang].rateHint.textContent = `Suggested market rate: ${crop.icon} ${crop.name} ≈ Rs ${formatNumber(crop.ratePerMaund)} per Maund (40 kg). Edit as needed.`;
+    }
+  }
+
+  function setDefaultRate(lang) {
+    const crop = currentCrop(lang);
+    if (!crop) return;
+    refs[lang].rate.value = crop.ratePerMaund;
+    refs[lang].rateUnit.value = "maund";
+    refs[lang].rate.dataset.lockedCrop = crop.id;
+    updateRateHint(lang);
+  }
+
+  function recalc(lang) {
+    const ref = refs[lang];
+    const crop = currentCrop(lang);
+    if (!crop) {
+      ref.total.textContent = formatPKR(0, lang);
+      ref.breakdown.innerHTML = "";
+      return;
+    }
+
+    const kg = toKg(ref.weight.value, ref.weightUnit.value);
+    const rate = parseFloat(ref.rate.value) || 0;
+    const ratePerKg = toRatePerKg(rate, ref.rateUnit.value);
     const total = kg * ratePerKg;
 
-    els.total.textContent = formatPKR(total);
+    ref.total.textContent = formatPKR(total, lang);
 
-    const parts = [];
-    parts.push(`${formatWeight(kg)} kg`);
-    if (rUnit === "maund") {
-      parts.push(`@ Rs ${rate.toLocaleString("en-IN")} / Maund`);
-    } else {
-      parts.push(`@ Rs ${rate.toLocaleString("en-IN")} / kg`);
-    }
-    parts.push(`(Rs ${Math.round(ratePerKg).toLocaleString("en-IN")} / kg)`);
-    els.breakdown.innerHTML = parts
-      .map((p) => `<span class="chip">${p}</span>`)
+    const parts = [
+      `${formatNumber(kg)} ${unitName("kg", lang)}`,
+      formatRate(rate, ref.rateUnit.value, lang),
+      lang === "ur"
+        ? `(${formatNumber(Math.round(ratePerKg))} روپے / کلوگرام)`
+        : `(Rs ${formatNumber(Math.round(ratePerKg))} / kg)`
+    ];
+    ref.breakdown.innerHTML = parts
+      .map((part) => `<span class="chip">${part}</span>`)
       .join("");
+  }
+
+  // Keep the two language forms in sync when the user changes language.
+  function copyForm(fromLang, toLang) {
+    const from = refs[fromLang];
+    const to = refs[toLang];
+    to.crop.value = from.crop.value;
+    to.weight.value = from.weight.value;
+    to.weightUnit.value = from.weightUnit.value;
+    to.rate.value = from.rate.value;
+    to.rateUnit.value = from.rateUnit.value;
+    to.rate.dataset.lockedCrop = from.rate.dataset.lockedCrop || "";
+    updateRateHint(toLang);
+    recalc(toLang);
   }
 
   // --- Khata (ledger) ------------------------------------------------------
-  function addToKhata() {
-    const crop = currentCrop();
-    const weight = parseFloat(els.weight.value);
-    const rate = parseFloat(els.rate.value);
-    if (!crop || !(weight > 0) || !(rate >= 0)) {
-      alert("Please enter a valid crop, weight and rate first.");
+  function addToKhata(lang) {
+    const ref = refs[lang];
+    const crop = currentCrop(lang);
+    const weight = parseFloat(ref.weight.value);
+    const rate = parseFloat(ref.rate.value);
+
+    if (
+      !crop ||
+      !Number.isFinite(weight) ||
+      !Number.isFinite(rate) ||
+      !(weight > 0) ||
+      !(rate >= 0)
+    ) {
+      window.alert(TEXT[lang].invalid);
       return;
     }
-    const wUnit = els.weightUnit.value;
-    const rUnit = els.rateUnit.value;
+
+    const wUnit = ref.weightUnit.value;
+    const rUnit = ref.rateUnit.value;
     const kg = toKg(weight, wUnit);
     const ratePerKg = toRatePerKg(rate, rUnit);
     const total = kg * ratePerKg;
@@ -161,124 +273,182 @@
       wUnit,
       rate,
       rUnit,
-      total: Math.round(total),
+      total: Math.round(total)
     });
     saveKhata();
-    renderKhata();
+    renderAll();
     switchView("khata");
   }
 
   function removeItem(id) {
-    khataItems = khataItems.filter((it) => it.id !== id);
+    khataItems = khataItems.filter((item) => item.id !== id);
     saveKhata();
-    renderKhata();
+    renderAll();
   }
 
-  function clearKhata() {
+  function clearKhata(lang) {
     if (!khataItems.length) return;
-    if (!confirm("Clear all items from the Khata?")) return;
+    if (!window.confirm(TEXT[lang].clearConfirm)) return;
     khataItems = [];
     saveKhata();
-    renderKhata();
+    renderAll();
   }
 
-  function renderKhata() {
-    els.khataCount.textContent = khataItems.length;
-    const has = khataItems.length > 0;
-    els.khataEmpty.hidden = has;
-    els.grandTotal.hidden = !has;
-    els.khataList.innerHTML = "";
+  function renderKhata(lang) {
+    const ref = refs[lang];
+    const hasItems = khataItems.length > 0;
+    ref.khataCount.textContent = khataItems.length;
+    ref.khataEmpty.hidden = hasItems;
+    ref.grandTotal.hidden = !hasItems;
+    ref.khataList.innerHTML = "";
 
-    if (!has) return;
+    if (!hasItems) return;
 
     let grand = 0;
-    khataItems.forEach((it) => {
-      grand += it.total;
-      const wLabel =
-        it.wUnit === "maund"
-          ? `${it.weight} Maund`
-          : it.wUnit === "ton"
-          ? `${it.weight} Ton`
-          : `${it.weight} kg`;
-      const rLabel =
-        it.rUnit === "maund"
-          ? `Rs ${it.rate.toLocaleString("en-IN")}/Maund`
-          : `Rs ${it.rate.toLocaleString("en-IN")}/kg`;
+    khataItems.forEach((item) => {
+      const crop = cropById(item.cropId);
+      const name = localizedCropName(crop, lang, item);
+      const icon = crop ? crop.icon : item.icon || "🌾";
+      const weight = Number(item.weight) || 0;
+      const rate = Number(item.rate) || 0;
+      const total = Number(item.total) || 0;
+      grand += total;
+
+      const weightLabel = `${formatNumber(weight)} ${unitName(item.wUnit, lang)}`;
+      const rateLabel = formatRate(rate, item.rUnit, lang);
       const li = document.createElement("li");
       li.className = "khata-item";
       li.innerHTML = `
-        <span class="kh-icon">${it.icon}</span>
+        <span class="kh-icon">${icon}</span>
         <div class="kh-main">
-          <div class="kh-name">${it.name} <span class="urdu">${it.urdu}</span></div>
-          <div class="kh-sub">${wLabel} · ${rLabel}</div>
+          <div class="kh-name">${name}</div>
+          <div class="kh-sub">${weightLabel} · ${rateLabel}</div>
         </div>
-        <div class="kh-amount">${formatPKR(it.total)}</div>
-        <button class="kh-remove" title="Remove" aria-label="Remove">✕</button>
+        <div class="kh-amount">${formatPKR(total, lang)}</div>
+        <button class="kh-remove" type="button">✕</button>
       `;
-      li.querySelector(".kh-remove").addEventListener("click", () =>
-        removeItem(it.id)
-      );
-      els.khataList.appendChild(li);
+
+      const removeButton = li.querySelector(".kh-remove");
+      removeButton.title = TEXT[lang].remove;
+      removeButton.setAttribute("aria-label", TEXT[lang].remove);
+      removeButton.addEventListener("click", () => removeItem(item.id));
+      ref.khataList.appendChild(li);
     });
 
-    els.grandTotalAmount.textContent = formatPKR(grand);
+    ref.grandTotalAmount.textContent = formatPKR(grand, lang);
   }
 
-  function renderRateGuide() {
-    els.rateGuide.innerHTML = (window.CROPS || [])
-      .map(
-        (c) =>
-          `<div class="guide-row"><span>${c.icon} ${c.name} <span class="urdu">${c.urdu}</span></span><span>Rs ${c.ratePerMaund.toLocaleString(
-            "en-IN"
-          )} / Maund</span></div>`
-      )
+  function renderRateGuide(lang) {
+    refs[lang].rateGuide.innerHTML = (window.CROPS || [])
+      .map((crop) => {
+        const name = lang === "ur" ? crop.urdu : crop.name;
+        return `<div class="guide-row"><span>${crop.icon} ${name}</span><span>${formatRate(crop.ratePerMaund, "maund", lang)}</span></div>`;
+      })
       .join("");
   }
 
-  // --- Tabs ----------------------------------------------------------------
+  function renderAll() {
+    Object.keys(sections).forEach((lang) => {
+      renderKhata(lang);
+      renderRateGuide(lang);
+    });
+  }
+
+  // --- Navigation and language --------------------------------------------
   function switchView(view) {
-    document
-      .querySelectorAll(".tab")
-      .forEach((t) => {
-        const active = t.dataset.view === view;
-        t.classList.toggle("active", active);
-        t.setAttribute("aria-selected", active ? "true" : "false");
+    state.view = view;
+    Object.keys(sections).forEach((lang) => {
+      const section = sections[lang];
+      section.querySelectorAll(".tab[data-view]").forEach((tab) => {
+        const active = tab.dataset.view === view;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", active ? "true" : "false");
       });
-    $("#view-calc").hidden = view !== "calc";
-    $("#view-calc").classList.toggle("active", view === "calc");
-    $("#view-khata").hidden = view !== "khata";
-    $("#view-khata").classList.toggle("active", view === "khata");
+      section.querySelectorAll("[data-panel]").forEach((panel) => {
+        const active = panel.dataset.panel === view;
+        panel.hidden = !active;
+        panel.classList.toggle("active", active);
+      });
+    });
+  }
+
+  function updateLanguageSwitch() {
+    const text = TEXT[state.language];
+    const nav = document.querySelector(".language-switch");
+    nav.setAttribute("aria-label", text.language);
+    document.querySelectorAll(".language-button").forEach((button) => {
+      const lang = button.dataset.language;
+      const active = lang === state.language;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+      button.textContent = lang === "en" ? text.english : text.urdu;
+      // Both button labels use the language of the currently visible section.
+      button.lang = state.language;
+    });
+  }
+
+  function switchLanguage(lang) {
+    if (!sections[lang]) return;
+    if (lang !== state.language) copyForm(state.language, lang);
+    state.language = lang;
+
+    try {
+      localStorage.setItem(LANGUAGE_KEY, lang);
+    } catch (e) {
+      /* Ignore storage errors. */
+    }
+
+    Object.keys(sections).forEach((key) => {
+      sections[key].hidden = key !== lang;
+      sections[key].classList.toggle("active", key === lang);
+    });
+
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+    document.title = TEXT[lang].title;
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.content = TEXT[lang].description;
+
+    updateLanguageSwitch();
+    switchView(state.view);
   }
 
   // --- Wire up -------------------------------------------------------------
-  function init() {
-    populateCrops();
-    renderRateGuide();
-    syncRateDefault();
-    recalc();
-    renderKhata();
-
-    els.crop.addEventListener("change", () => {
-      els.rate.dataset.lockedCrop = ""; // allow default refresh on crop change
-      syncRateDefault();
-      recalc();
+  function setupSection(lang) {
+    const ref = refs[lang];
+    ref.crop.addEventListener("change", () => {
+      setDefaultRate(lang);
+      recalc(lang);
     });
-    [els.weight, els.rate].forEach((el) =>
-      el.addEventListener("input", () => {
-        // if user edits rate manually, mark it as no longer auto-locked
-        if (el === els.rate) els.rate.dataset.lockedCrop = "custom";
-        recalc();
-      })
-    );
-    [els.weightUnit, els.rateUnit].forEach((el) =>
-      el.addEventListener("change", recalc)
-    );
+    ref.weight.addEventListener("input", () => recalc(lang));
+    ref.rate.addEventListener("input", () => {
+      ref.rate.dataset.lockedCrop = "custom";
+      recalc(lang);
+    });
+    ref.weightUnit.addEventListener("change", () => recalc(lang));
+    ref.rateUnit.addEventListener("change", () => recalc(lang));
+    ref.addToKhata.addEventListener("click", () => addToKhata(lang));
+    ref.clearKhata.addEventListener("click", () => clearKhata(lang));
+    sections[lang].querySelectorAll(".tab[data-view]").forEach((tab) => {
+      tab.addEventListener("click", () => switchView(tab.dataset.view));
+    });
+  }
 
-    els.addToKhata.addEventListener("click", addToKhata);
-    els.clearKhata.addEventListener("click", clearKhata);
-    document
-      .querySelectorAll(".tab")
-      .forEach((t) => t.addEventListener("click", () => switchView(t.dataset.view)));
+  function init() {
+    cacheRefs();
+    Object.keys(sections).forEach((lang) => {
+      populateCrops(lang);
+      setDefaultRate(lang);
+      recalc(lang);
+      setupSection(lang);
+    });
+    renderAll();
+    switchView("calc");
+
+    document.querySelectorAll(".language-button").forEach((button) => {
+      button.addEventListener("click", () => switchLanguage(button.dataset.language));
+    });
+    switchLanguage(savedLanguage());
   }
 
   if (document.readyState === "loading") {

@@ -5,17 +5,20 @@ Calculate a crop’s price by entering its **weight** and **rate**, and keep a r
 **Khata (ledger)** of multiple crop sales — all in Pakistani Rupees (Rs).
 
 ## Features
+- 🌐 **English and Urdu sections** — use the buttons at the top to switch between a
+  full English interface and a full Urdu interface. Urdu is right-to-left.
 - 🌾 **Calculator (حساب)** — pick a crop, enter weight and rate, get the total instantly.
   - Weight units: **Kg**, **Maund (40 kg / من)**, **Ton (1000 kg)**.
   - Rate units: **per Kg** or **per Maund**.
 - 📒 **Khata (کھاتہ / ledger)** — add several crops as line items, see per-item
-  amounts and a **grand total**. Saved automatically in your browser (localStorage).
+  amounts and a **grand total**. Saved automatically in your browser (localStorage)
+  and shared between both language sections.
 - 🇵🇰 Pakistani-style number formatting (`1,23,456`) and PKR currency.
 - ⚡ **Zero build step** — plain HTML/CSS/JS, deploys straight to Vercel as a static site.
 
 ## Popular crops included
 Wheat (گندم), Rice (چاول), Sugarcane (گنّا), Cotton (کپاس), Maize (مکئی),
-Gram/Chickpea (چنا), Barley (جو), Mustard (سرسوں), and Sunflower (سورج مکھی).
+Barley (جو), Mustard (سرسوں), and Sunflower (سورج مکھی).
 
 > Default rates are **illustrative** market estimates. Edit the rate in the app to
 > match today’s mandi/market price. `1 Maund = 40 kg`, `1 Ton = 1000 kg`.
@@ -29,4 +32,4 @@ python3 -m http.server 3000
 
 ## Deploy
 Push to the connected branch — Vercel auto-detects this as a static site.
-A `vercel.json` is included to pin the framework to "Static".
+A `vercel.json` is included for static-site URL and caching settings.
