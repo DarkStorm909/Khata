@@ -189,7 +189,12 @@ input[type="number"] { direction: ltr; }
 .section-title { margin: 0 0 8px; font-size: 1.25rem; }
 .cut-description { margin-bottom: 16px; }
 .cut-divider { border: 0; border-top: 2px dashed var(--line); margin: 24px 0; }
-.cut-card { border-top: 3px solid var(--green-100); }
+.cut-result {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--line);
+}
+.cut-result .result-amount { font-size: 2rem; }
 .cut-stats {
   display: flex;
   gap: 12px;

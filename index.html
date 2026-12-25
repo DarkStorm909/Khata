@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Language section buttons stay at the top of the page. -->
+  <!-- Language section buttons stay in fixed positions at the top. -->
   <nav class="language-switch" role="tablist" aria-label="Language" dir="ltr">
     <button class="language-button active" type="button" role="tab" aria-selected="true" data-language="en" lang="en" dir="ltr">English</button>
     <button class="language-button" type="button" role="tab" aria-selected="false" data-language="ur" lang="ur" dir="rtl">اردو</button>
@@ -72,37 +72,10 @@
           </div>
 
           <p class="hint" data-role="rate-hint"></p>
-        </div>
 
-        <div class="result card" id="result">
-          <span class="result-label">Total Price</span>
-          <span class="result-amount" data-role="total" aria-live="polite">Rs 0</span>
-          <div class="breakdown" data-role="breakdown"></div>
-        </div>
-
-        <div class="actions">
-          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ Add to Khata</button>
-        </div>
-
-        <hr class="cut-divider" />
-        <div class="card cut-card">
-          <h2 class="section-title">Cut</h2>
-          <p class="hint cut-description">Manually estimate impurities such as dirt, stones, or other foreign matter in the crop.</p>
-
-          <div class="row">
-            <label class="field grow">
-              <span class="label">Crop weight</span>
-              <input class="control" data-role="cut-weight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 10" />
-            </label>
-            <label class="field">
-              <span class="label">Unit</span>
-              <select class="control" data-role="cut-weight-unit">
-                <option value="kg">Kg</option>
-                <option value="maund" selected>Maund (40 kg)</option>
-                <option value="ton">Ton (1000 kg)</option>
-              </select>
-            </label>
-          </div>
+          <hr class="cut-divider" />
+          <h2 class="section-title">Optional Cut</h2>
+          <p class="hint cut-description">Optionally estimate impurities such as dirt, stones, or other foreign matter. This uses the weight entered above.</p>
 
           <div class="row">
             <label class="field grow">
@@ -127,23 +100,33 @@
               <option value="ton">per Ton</option>
             </select>
           </label>
-          <p class="hint">Example: 1 kg of cut for every Maund. The result is calculated for the crop weight above.</p>
+          <p class="hint">Leave blank if not needed. Example: 1 kg of cut for every Maund.</p>
         </div>
 
-        <div class="result card cut-result">
-          <span class="result-label">Total Cut</span>
-          <span class="result-amount" data-role="cut-total" aria-live="polite">0 kg</span>
-          <div class="cut-stats">
-            <div class="cut-stat">
-              <span>Cut percentage</span>
-              <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+        <div class="result card" id="result">
+          <span class="result-label">Total Price</span>
+          <span class="result-amount" data-role="total" aria-live="polite">Rs 0</span>
+          <div class="breakdown" data-role="breakdown"></div>
+
+          <div class="cut-result" data-role="cut-result" hidden>
+            <span class="result-label">Total Cut</span>
+            <span class="result-amount" data-role="cut-total" aria-live="polite">0 kg</span>
+            <div class="cut-stats">
+              <div class="cut-stat">
+                <span>Cut percentage</span>
+                <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+              </div>
+              <div class="cut-stat">
+                <span>Net crop weight</span>
+                <strong data-role="cut-net" aria-live="polite">0 kg</strong>
+              </div>
             </div>
-            <div class="cut-stat">
-              <span>Net crop weight</span>
-              <strong data-role="cut-net" aria-live="polite">0 kg</strong>
-            </div>
+            <div class="breakdown" data-role="cut-breakdown"></div>
           </div>
-          <div class="breakdown" data-role="cut-breakdown"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ Add to Khata</button>
         </div>
       </section>
 
@@ -229,37 +212,10 @@
           </div>
 
           <p class="hint" data-role="rate-hint"></p>
-        </div>
 
-        <div class="result card" id="result-ur">
-          <span class="result-label">کل قیمت</span>
-          <span class="result-amount" data-role="total" aria-live="polite">0 روپے</span>
-          <div class="breakdown" data-role="breakdown"></div>
-        </div>
-
-        <div class="actions">
-          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ کھاتے میں شامل کریں</button>
-        </div>
-
-        <hr class="cut-divider" />
-        <div class="card cut-card">
-          <h2 class="section-title">کاٹ</h2>
-          <p class="hint cut-description">فصل میں مٹی، پتھر یا دوسری غیر مطلوبہ چیزوں کا دستی اندازہ لگائیں۔</p>
-
-          <div class="row">
-            <label class="field grow">
-              <span class="label">فصل کا وزن</span>
-              <input class="control" data-role="cut-weight" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 10" />
-            </label>
-            <label class="field">
-              <span class="label">یونٹ</span>
-              <select class="control" data-role="cut-weight-unit">
-                <option value="kg">کلوگرام</option>
-                <option value="maund" selected>من (40 کلوگرام)</option>
-                <option value="ton">ٹن (1000 کلوگرام)</option>
-              </select>
-            </label>
-          </div>
+          <hr class="cut-divider" />
+          <h2 class="section-title">اختیاری کاٹ</h2>
+          <p class="hint cut-description">اختیاری: فصل میں مٹی، پتھر یا دوسری غیر مطلوبہ چیزوں کا دستی اندازہ لگائیں۔ یہ اوپر دیے گئے وزن کے مطابق حساب کرے گا۔</p>
 
           <div class="row">
             <label class="field grow">
@@ -284,23 +240,33 @@
               <option value="ton">فی ٹن</option>
             </select>
           </label>
-          <p class="hint">مثال: ہر من پر 1 کلوگرام کاٹ۔ اوپر دیے گئے فصل کے وزن کے مطابق نتیجہ نکالیں۔</p>
+          <p class="hint">ضرورت نہ ہو تو خالی چھوڑ دیں۔ مثال: ہر من پر 1 کلوگرام کاٹ۔</p>
         </div>
 
-        <div class="result card cut-result">
-          <span class="result-label">کل کاٹ</span>
-          <span class="result-amount" data-role="cut-total" aria-live="polite">0 کلوگرام</span>
-          <div class="cut-stats">
-            <div class="cut-stat">
-              <span>کاٹ فیصد</span>
-              <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+        <div class="result card" id="result-ur">
+          <span class="result-label">کل قیمت</span>
+          <span class="result-amount" data-role="total" aria-live="polite">0 روپے</span>
+          <div class="breakdown" data-role="breakdown"></div>
+
+          <div class="cut-result" data-role="cut-result" hidden>
+            <span class="result-label">کل کاٹ</span>
+            <span class="result-amount" data-role="cut-total" aria-live="polite">0 کلوگرام</span>
+            <div class="cut-stats">
+              <div class="cut-stat">
+                <span>کاٹ فیصد</span>
+                <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+              </div>
+              <div class="cut-stat">
+                <span>خالص فصل کا وزن</span>
+                <strong data-role="cut-net" aria-live="polite">0 کلوگرام</strong>
+              </div>
             </div>
-            <div class="cut-stat">
-              <span>خالص فصل کا وزن</span>
-              <strong data-role="cut-net" aria-live="polite">0 کلوگرام</strong>
-            </div>
+            <div class="breakdown" data-role="cut-breakdown"></div>
           </div>
-          <div class="breakdown" data-role="cut-breakdown"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ کھاتے میں شامل کریں</button>
         </div>
       </section>
 

@@ -156,8 +156,7 @@
         khataCount: byRole(lang, "khata-count"),
         clearKhata: byAction(lang, "clear-khata"),
         rateGuide: byRole(lang, "rate-guide"),
-        cutWeight: byRole(lang, "cut-weight"),
-        cutWeightUnit: byRole(lang, "cut-weight-unit"),
+        cutResult: byRole(lang, "cut-result"),
         cutAmount: byRole(lang, "cut-amount"),
         cutUnit: byRole(lang, "cut-unit"),
         cutPer: byRole(lang, "cut-per"),
@@ -236,19 +235,23 @@
 
   function recalcCut(lang) {
     const ref = refs[lang];
-    // A cached older HTML page may not contain the Cut panel yet.
+    // Cut is optional and reuses the main Calculator weight. Older cached
+    // pages may not contain these fields, so leave them untouched if absent.
     if (
-      !ref.cutWeight || !ref.cutWeightUnit || !ref.cutAmount ||
-      !ref.cutUnit || !ref.cutPer || !ref.cutTotal ||
+      !ref.weight || !ref.weightUnit || !ref.cutAmount || !ref.cutUnit ||
+      !ref.cutPer || !ref.cutResult || !ref.cutTotal ||
       !ref.cutPercentage || !ref.cutNet || !ref.cutBreakdown
     ) return;
-    const cropKg = toKg(ref.cutWeight.value, ref.cutWeightUnit.value);
+
+    const cropKg = toKg(ref.weight.value, ref.weightUnit.value);
     const cutKg = toKg(ref.cutAmount.value, ref.cutUnit.value);
     const perKg = KG_PER[ref.cutPer.value] || 1;
     const totalCutKg = cropKg * (cutKg / perKg);
     const percentage = (cutKg / perKg) * 100;
     const netKg = cropKg - totalCutKg;
 
+    // A blank or zero cut amount means Cut is not being used.
+    ref.cutResult.hidden = !(cutKg > 0);
     ref.cutTotal.textContent = formatWeight(totalCutKg, lang);
     ref.cutPercentage.textContent = `${formatNumber(percentage)}%`;
     ref.cutNet.textContent = formatWeight(netKg, lang);
@@ -276,9 +279,7 @@
     to.rate.value = from.rate.value;
     to.rateUnit.value = from.rateUnit.value;
     to.rate.dataset.lockedCrop = from.rate.dataset.lockedCrop || "";
-    if (from.cutWeight && to.cutWeight) {
-      to.cutWeight.value = from.cutWeight.value;
-      to.cutWeightUnit.value = from.cutWeightUnit.value;
+    if (from.cutAmount && to.cutAmount) {
       to.cutAmount.value = from.cutAmount.value;
       to.cutUnit.value = from.cutUnit.value;
       to.cutPer.value = from.cutPer.value;
@@ -470,18 +471,22 @@
       setDefaultRate(lang);
       recalc(lang);
     });
-    ref.weight.addEventListener("input", () => recalc(lang));
+    ref.weight.addEventListener("input", () => {
+      recalc(lang);
+      recalcCut(lang);
+    });
     ref.rate.addEventListener("input", () => {
       ref.rate.dataset.lockedCrop = "custom";
       recalc(lang);
     });
-    ref.weightUnit.addEventListener("change", () => recalc(lang));
+    ref.weightUnit.addEventListener("change", () => {
+      recalc(lang);
+      recalcCut(lang);
+    });
     ref.rateUnit.addEventListener("change", () => recalc(lang));
-    if (ref.cutWeight && ref.cutAmount && ref.cutWeightUnit && ref.cutUnit && ref.cutPer) {
-      [ref.cutWeight, ref.cutAmount].forEach((input) => {
-        input.addEventListener("input", () => recalcCut(lang));
-      });
-      [ref.cutWeightUnit, ref.cutUnit, ref.cutPer].forEach((select) => {
+    if (ref.cutAmount && ref.cutUnit && ref.cutPer) {
+      ref.cutAmount.addEventListener("input", () => recalcCut(lang));
+      [ref.cutUnit, ref.cutPer].forEach((select) => {
         select.addEventListener("change", () => recalcCut(lang));
       });
     }
