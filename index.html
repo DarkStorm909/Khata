@@ -30,6 +30,7 @@
 
       <nav class="tabs" role="tablist" aria-label="Calculator sections">
         <button class="tab active" type="button" role="tab" aria-selected="true" data-view="calc">🧮 Calculator</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="cut">✂️ Cut</button>
         <button class="tab" type="button" role="tab" aria-selected="false" data-view="khata">
           📒 Khata <span class="badge" data-role="khata-count">0</span>
         </button>
@@ -85,6 +86,69 @@
         </div>
       </section>
 
+      <section class="view" data-panel="cut" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="section-title">Cut</h2>
+          <p class="hint cut-description">Manually estimate impurities such as dirt, stones, or other foreign matter in the crop.</p>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Crop weight</span>
+              <input class="control" data-role="cut-weight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 10" />
+            </label>
+            <label class="field">
+              <span class="label">Unit</span>
+              <select class="control" data-role="cut-weight-unit">
+                <option value="kg">Kg</option>
+                <option value="maund" selected>Maund (40 kg)</option>
+                <option value="ton">Ton (1000 kg)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Cut amount</span>
+              <input class="control" data-role="cut-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 1" />
+            </label>
+            <label class="field">
+              <span class="label">Cut unit</span>
+              <select class="control" data-role="cut-unit">
+                <option value="kg" selected>Kg</option>
+                <option value="maund">Maund (40 kg)</option>
+                <option value="ton">Ton (1000 kg)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label">Cut per</span>
+            <select class="control" data-role="cut-per">
+              <option value="maund" selected>per Maund</option>
+              <option value="kg">per Kg</option>
+              <option value="ton">per Ton</option>
+            </select>
+          </label>
+          <p class="hint">Example: 1 kg of cut for every Maund. The result is calculated for the crop weight above.</p>
+        </div>
+
+        <div class="result card cut-result">
+          <span class="result-label">Total Cut</span>
+          <span class="result-amount" data-role="cut-total" aria-live="polite">0 kg</span>
+          <div class="cut-stats">
+            <div class="cut-stat">
+              <span>Cut percentage</span>
+              <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+            </div>
+            <div class="cut-stat">
+              <span>Net crop weight</span>
+              <strong data-role="cut-net" aria-live="polite">0 kg</strong>
+            </div>
+          </div>
+          <div class="breakdown" data-role="cut-breakdown"></div>
+        </div>
+      </section>
+
       <section class="view" data-panel="khata" role="tabpanel" hidden>
         <div class="card">
           <div class="khata-head">
@@ -125,6 +189,7 @@
 
       <nav class="tabs" role="tablist" aria-label="حساب کے حصے">
         <button class="tab active" type="button" role="tab" aria-selected="true" data-view="calc">🧮 حساب</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="cut">✂️ کاٹ</button>
         <button class="tab" type="button" role="tab" aria-selected="false" data-view="khata">
           📒 کھاتہ <span class="badge" data-role="khata-count">0</span>
         </button>
@@ -177,6 +242,69 @@
 
         <div class="actions">
           <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ کھاتے میں شامل کریں</button>
+        </div>
+      </section>
+
+      <section class="view" data-panel="cut" role="tabpanel" hidden>
+        <div class="card">
+          <h2 class="section-title">کاٹ</h2>
+          <p class="hint cut-description">فصل میں مٹی، پتھر یا دوسری غیر مطلوبہ چیزوں کا دستی اندازہ لگائیں۔</p>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">فصل کا وزن</span>
+              <input class="control" data-role="cut-weight" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 10" />
+            </label>
+            <label class="field">
+              <span class="label">یونٹ</span>
+              <select class="control" data-role="cut-weight-unit">
+                <option value="kg">کلوگرام</option>
+                <option value="maund" selected>من (40 کلوگرام)</option>
+                <option value="ton">ٹن (1000 کلوگرام)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">کاٹ کی مقدار</span>
+              <input class="control" data-role="cut-amount" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 1" />
+            </label>
+            <label class="field">
+              <span class="label">کاٹ کا یونٹ</span>
+              <select class="control" data-role="cut-unit">
+                <option value="kg" selected>کلوگرام</option>
+                <option value="maund">من (40 کلوگرام)</option>
+                <option value="ton">ٹن (1000 کلوگرام)</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="field">
+            <span class="label">کاٹ فی</span>
+            <select class="control" data-role="cut-per">
+              <option value="maund" selected>فی من</option>
+              <option value="kg">فی کلوگرام</option>
+              <option value="ton">فی ٹن</option>
+            </select>
+          </label>
+          <p class="hint">مثال: ہر من پر 1 کلوگرام کاٹ۔ اوپر دیے گئے فصل کے وزن کے مطابق نتیجہ نکالیں۔</p>
+        </div>
+
+        <div class="result card cut-result">
+          <span class="result-label">کل کاٹ</span>
+          <span class="result-amount" data-role="cut-total" aria-live="polite">0 کلوگرام</span>
+          <div class="cut-stats">
+            <div class="cut-stat">
+              <span>کاٹ فیصد</span>
+              <strong data-role="cut-percentage" aria-live="polite">0%</strong>
+            </div>
+            <div class="cut-stat">
+              <span>خالص فصل کا وزن</span>
+              <strong data-role="cut-net" aria-live="polite">0 کلوگرام</strong>
+            </div>
+          </div>
+          <div class="breakdown" data-role="cut-breakdown"></div>
         </div>
       </section>
 

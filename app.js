@@ -99,6 +99,10 @@
       : `Rs ${amount} / ${unitName(unit, lang)}`;
   }
 
+  function formatWeight(kg, lang) {
+    return `${formatNumber(kg)} ${unitName("kg", lang)}`;
+  }
+
   function localizedCropName(crop, lang, fallback) {
     if (crop) return lang === "ur" ? crop.urdu : crop.name;
     if (fallback) return lang === "ur" ? fallback.urdu : fallback.name;
@@ -151,7 +155,16 @@
         grandTotalAmount: byRole(lang, "grand-total-amount"),
         khataCount: byRole(lang, "khata-count"),
         clearKhata: byAction(lang, "clear-khata"),
-        rateGuide: byRole(lang, "rate-guide")
+        rateGuide: byRole(lang, "rate-guide"),
+        cutWeight: byRole(lang, "cut-weight"),
+        cutWeightUnit: byRole(lang, "cut-weight-unit"),
+        cutAmount: byRole(lang, "cut-amount"),
+        cutUnit: byRole(lang, "cut-unit"),
+        cutPer: byRole(lang, "cut-per"),
+        cutTotal: byRole(lang, "cut-total"),
+        cutPercentage: byRole(lang, "cut-percentage"),
+        cutNet: byRole(lang, "cut-net"),
+        cutBreakdown: byRole(lang, "cut-breakdown")
       };
     });
   }
@@ -221,6 +234,38 @@
       .join("");
   }
 
+  function recalcCut(lang) {
+    const ref = refs[lang];
+    // A cached older HTML page may not contain the Cut panel yet.
+    if (
+      !ref.cutWeight || !ref.cutWeightUnit || !ref.cutAmount ||
+      !ref.cutUnit || !ref.cutPer || !ref.cutTotal ||
+      !ref.cutPercentage || !ref.cutNet || !ref.cutBreakdown
+    ) return;
+    const cropKg = toKg(ref.cutWeight.value, ref.cutWeightUnit.value);
+    const cutKg = toKg(ref.cutAmount.value, ref.cutUnit.value);
+    const perKg = KG_PER[ref.cutPer.value] || 1;
+    const totalCutKg = cropKg * (cutKg / perKg);
+    const percentage = (cutKg / perKg) * 100;
+    const netKg = cropKg - totalCutKg;
+
+    ref.cutTotal.textContent = formatWeight(totalCutKg, lang);
+    ref.cutPercentage.textContent = `${formatNumber(percentage)}%`;
+    ref.cutNet.textContent = formatWeight(netKg, lang);
+
+    const cutRateLabel = lang === "ur"
+      ? `کاٹ: ${formatNumber(cutKg)} ${unitName(ref.cutUnit.value, lang)} فی ${unitName(ref.cutPer.value, lang)}`
+      : `Cut: ${formatNumber(cutKg)} ${unitName(ref.cutUnit.value, lang)} per ${unitName(ref.cutPer.value, lang)}`;
+    const parts = [
+      lang === "ur" ? `فصل: ${formatWeight(cropKg, lang)}` : `Crop: ${formatWeight(cropKg, lang)}`,
+      cutRateLabel,
+      lang === "ur" ? `کاٹ فیصد: ${formatNumber(percentage)}%` : `Cut percentage: ${formatNumber(percentage)}%`
+    ];
+    ref.cutBreakdown.innerHTML = parts
+      .map((part) => `<span class="chip">${part}</span>`)
+      .join("");
+  }
+
   // Keep the two language forms in sync when the user changes language.
   function copyForm(fromLang, toLang) {
     const from = refs[fromLang];
@@ -231,8 +276,16 @@
     to.rate.value = from.rate.value;
     to.rateUnit.value = from.rateUnit.value;
     to.rate.dataset.lockedCrop = from.rate.dataset.lockedCrop || "";
+    if (from.cutWeight && to.cutWeight) {
+      to.cutWeight.value = from.cutWeight.value;
+      to.cutWeightUnit.value = from.cutWeightUnit.value;
+      to.cutAmount.value = from.cutAmount.value;
+      to.cutUnit.value = from.cutUnit.value;
+      to.cutPer.value = from.cutPer.value;
+    }
     updateRateHint(toLang);
     recalc(toLang);
+    recalcCut(toLang);
   }
 
   // --- Khata (ledger) ------------------------------------------------------
@@ -422,6 +475,14 @@
     });
     ref.weightUnit.addEventListener("change", () => recalc(lang));
     ref.rateUnit.addEventListener("change", () => recalc(lang));
+    if (ref.cutWeight && ref.cutAmount && ref.cutWeightUnit && ref.cutUnit && ref.cutPer) {
+      [ref.cutWeight, ref.cutAmount].forEach((input) => {
+        input.addEventListener("input", () => recalcCut(lang));
+      });
+      [ref.cutWeightUnit, ref.cutUnit, ref.cutPer].forEach((select) => {
+        select.addEventListener("change", () => recalcCut(lang));
+      });
+    }
     ref.addToKhata.addEventListener("click", () => addToKhata(lang));
     ref.clearKhata.addEventListener("click", () => clearKhata(lang));
     sections[lang].querySelectorAll(".tab[data-view]").forEach((tab) => {
@@ -435,6 +496,7 @@
       populateCrops(lang);
       setDefaultRate(lang);
       recalc(lang);
+      recalcCut(lang);
       setupSection(lang);
     });
     renderAll();
