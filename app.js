@@ -36,10 +36,13 @@
       restore: "↩ Restore",
       deletedOn: "Deleted",
       record: "🎤 Record",
+      playVoice: "▶ Play Voice",
       stop: "■ Stop",
-      clearRecording: "🗑 Remove",
+      clearRecording: "🗑 Remove recording",
+      clearRecordingConfirm: "Remove this unsaved voice recording? This cannot be undone.",
       addVoice: "🎤 Add voice",
-      replaceVoice: "🎤 Replace voice",
+      playbackError: "Voice could not be played. Please try again.",
+      recordingExists: "This entry already has a voice recording. Use Play Voice to listen to it.",
       recordingUnsupported: "Voice recording is not supported in this browser.",
       recordingStartError: "Could not access the microphone. Please allow microphone access and try again.",
       recordingStopFirst: "Please stop the voice recording before saving.",
@@ -64,10 +67,13 @@
       restore: "↩ بحال کریں",
       deletedOn: "حذف شدہ",
       record: "🎤 ریکارڈ",
+      playVoice: "▶ آواز چلائیں",
       stop: "■ روکیں",
-      clearRecording: "🗑 ہٹائیں",
+      clearRecording: "🗑 ریکارڈنگ ہٹائیں",
+      clearRecordingConfirm: "کیا آپ یہ غیر محفوظ آواز کی ریکارڈنگ ہٹانا چاہتے ہیں؟ اسے واپس نہیں لایا جا سکے گا۔",
       addVoice: "🎤 آواز شامل کریں",
-      replaceVoice: "🎤 آواز دوبارہ ریکارڈ کریں",
+      playbackError: "آواز چل نہیں سکی۔ دوبارہ کوشش کریں۔",
+      recordingExists: "اس حساب میں پہلے سے آواز موجود ہے۔ سننے کے لیے آواز چلائیں دبائیں۔",
       recordingUnsupported: "اس براؤزر میں آواز کی ریکارڈنگ دستیاب نہیں ہے۔",
       recordingStartError: "مائیکروفون تک رسائی ممکن نہیں ہوئی۔ اجازت دے کر دوبارہ کوشش کریں۔",
       recordingStopFirst: "محفوظ کرنے سے پہلے آواز کی ریکارڈنگ روکیں۔",
@@ -99,6 +105,7 @@
   // Each audio element owns its object URL. This avoids revoking a URL that
   // the other language's player is still using.
   const audioUrls = new WeakMap();
+  const playback = { audio: null, key: null, active: false };
 
   // --- General helpers -----------------------------------------------------
   function byRole(lang, role) {
@@ -338,6 +345,7 @@
         netPrice: byRole(lang, "net-price"),
         cutBreakdown: byRole(lang, "cut-breakdown"),
         recordCalculation: byAction(lang, "record-calculation"),
+        playRecording: byRole(lang, "play-recording"),
         stopRecording: byAction(lang, "stop-recording"),
         clearRecording: byAction(lang, "clear-recording"),
         recordingPreview: byRole(lang, "recording-preview"),
@@ -445,24 +453,75 @@
     return recording.active;
   }
 
+  function voiceKey(button) {
+    return button.dataset.preview === "true" ? "preview" : button.dataset.id;
+  }
+
+  function updateVoiceButtons(container, lang) {
+    if (!container) return;
+    const busy = isRecording() || recording.starting;
+    const voiceBusy = busy || playback.active;
+    container.querySelectorAll('[data-action="record-item"]').forEach((button) => {
+      const item = khataItems.find((entry) => entry.id === button.dataset.id);
+      const activeForItem = isRecording() && recording.targetId === button.dataset.id;
+      button.hidden = Boolean(item && item.hasRecording);
+      button.disabled = (busy && !activeForItem) || playback.active;
+      button.textContent = activeForItem ? TEXT[lang].stop : TEXT[lang].addVoice;
+      button.classList.toggle("btn-stop-voice", activeForItem);
+      button.classList.toggle("btn-voice", !activeForItem);
+    });
+    container.querySelectorAll('[data-action="play-voice"]').forEach((button) => {
+      const key = voiceKey(button);
+      const item = key === "preview"
+        ? null
+        : khataItems.find((entry) => entry.id === key) || deletedItems.find((entry) => entry.id === key);
+      const available = key === "preview" ? Boolean(recording.pendingBlob) : Boolean(item && item.hasRecording);
+      const scope = container.closest(".language-section");
+      const audio = key !== "preview" && scope
+        ? Array.from(scope.querySelectorAll("audio[data-audio-id]"))
+          .find((candidate) => candidate.dataset.audioId === key)
+        : null;
+      const ready = key === "preview" || Boolean(audio && audio.dataset.ready === "true");
+      button.disabled = voiceBusy || !available || !ready;
+    });
+    container.querySelectorAll('[data-action="stop-voice"]').forEach((button) => {
+      const activeRecording = isRecording() && recording.targetId === button.dataset.id;
+      // Any visible Stop can stop the single shared playback, even after the
+      // user moves between the calculation and ledger views.
+      button.disabled = !playback.active && !activeRecording;
+    });
+    container.querySelectorAll(".kh-remove").forEach((button) => {
+      button.disabled = savingKhata || voiceBusy;
+    });
+    container.querySelectorAll(".kh-restore").forEach((button) => {
+      button.disabled = savingKhata || voiceBusy;
+    });
+  }
+
   function updateRecordingUI() {
     const busy = isRecording() || recording.starting;
+    const voiceBusy = busy || playback.active;
     Object.keys(sections).forEach((lang) => {
       const ref = refs[lang];
       if (ref.recordCalculation) {
         ref.recordCalculation.textContent = TEXT[lang].record;
-        ref.recordCalculation.disabled = busy;
+        ref.recordCalculation.disabled = voiceBusy;
+      }
+      if (ref.playRecording) {
+        ref.playRecording.textContent = TEXT[lang].playVoice;
+        ref.playRecording.hidden = !recording.pendingBlob;
+        ref.playRecording.disabled = voiceBusy || !recording.pendingBlob;
       }
       if (ref.stopRecording) {
         ref.stopRecording.textContent = TEXT[lang].stop;
-        ref.stopRecording.disabled = !isRecording();
+        ref.stopRecording.disabled = !isRecording() && !playback.active;
       }
       if (ref.clearRecording) {
         ref.clearRecording.textContent = TEXT[lang].clearRecording;
-        ref.clearRecording.disabled = busy || !recording.pendingBlob;
+        ref.clearRecording.disabled = voiceBusy || !recording.pendingBlob;
       }
-      if (ref.addToKhata) ref.addToKhata.disabled = savingKhata || busy;
-      if (ref.clearKhata) ref.clearKhata.disabled = savingKhata || busy || !khataItems.length;
+      if (ref.addToKhata) ref.addToKhata.disabled = savingKhata || voiceBusy;
+      if (ref.clearKhata) ref.clearKhata.disabled = savingKhata || voiceBusy || !khataItems.length;
       if (ref.recordingStatus) {
         if (recording.starting) ref.recordingStatus.textContent = TEXT[lang].recordingStarting;
         else if (isRecording()) ref.recordingStatus.textContent = recording.targetId ? TEXT[lang].recordingForItem : TEXT[lang].recordingActive;
@@ -470,51 +529,134 @@
         else ref.recordingStatus.textContent = "";
       }
       if (ref.recordingPreview) {
+        // The native audio menu is intentionally not shown. Playback uses the
+        // large Play Voice and Stop buttons above this hidden audio element.
+        ref.recordingPreview.hidden = true;
         if (recording.pendingUrl) {
-          if (ref.recordingPreview.getAttribute("src") !== recording.pendingUrl) ref.recordingPreview.src = recording.pendingUrl;
-          ref.recordingPreview.hidden = false;
+          if (ref.recordingPreview.getAttribute("src") !== recording.pendingUrl) {
+            ref.recordingPreview.src = recording.pendingUrl;
+            ref.recordingPreview.dataset.ready = "true";
+          }
         } else {
-          ref.recordingPreview.hidden = true;
           ref.recordingPreview.removeAttribute("src");
+          ref.recordingPreview.dataset.ready = "false";
         }
       }
-      if (ref.khataList) {
-        ref.khataList.querySelectorAll('[data-action="record-item"]').forEach((button) => {
-          const item = khataItems.find((entry) => entry.id === button.dataset.id);
-          const activeForItem = isRecording() && recording.targetId === button.dataset.id;
-          button.disabled = busy && !activeForItem;
-          button.textContent = activeForItem
-            ? TEXT[lang].stop
-            : item && item.hasRecording
-              ? TEXT[lang].replaceVoice
-              : TEXT[lang].addVoice;
-        });
-        ref.khataList.querySelectorAll(".kh-remove").forEach((button) => {
-          button.disabled = savingKhata || busy;
-        });
-      }
-      if (ref.deletedList) {
-        ref.deletedList.querySelectorAll(".kh-restore").forEach((button) => {
-          button.disabled = savingKhata || busy;
-        });
-      }
+      updateVoiceButtons(ref.khataList, lang);
+      updateVoiceButtons(ref.deletedList, lang);
     });
     document.querySelectorAll(".language-button").forEach((button) => {
-      button.disabled = busy;
+      button.disabled = voiceBusy;
     });
   }
 
-  function clearPendingRecording() {
+  function voiceAudioKey(audio) {
+    return audio.dataset.audioId || (audio.dataset.role === "recording-preview" ? "preview" : null);
+  }
+
+  function bindVoiceAudio(audio) {
+    if (audio.dataset.voiceEventsBound) return;
+    audio.dataset.voiceEventsBound = "true";
+    const clearPlayback = () => {
+      if (playback.audio !== audio) return;
+      playback.audio = null;
+      playback.key = null;
+      playback.active = false;
+      updateRecordingUI();
+    };
+    audio.addEventListener("play", () => {
+      playback.audio = audio;
+      playback.key = voiceAudioKey(audio);
+      playback.active = true;
+      updateRecordingUI();
+    });
+    audio.addEventListener("pause", clearPlayback);
+    audio.addEventListener("ended", () => {
+      clearPlayback();
+      try { audio.currentTime = 0; } catch (e) { /* Ignore unsupported seek. */ }
+    });
+    audio.addEventListener("error", clearPlayback);
+  }
+
+  function stopPlayback(updateUI = true) {
+    playback.audio = null;
+    playback.key = null;
+    playback.active = false;
+    document.querySelectorAll("audio[data-audio-id], audio[data-role='recording-preview']").forEach((audio) => {
+      if (!audio.paused) audio.pause();
+      try { audio.currentTime = 0; } catch (e) { /* Ignore unsupported seek. */ }
+    });
+    if (updateUI) updateRecordingUI();
+  }
+
+  function stopVoice() {
+    if (isRecording()) stopRecording();
+    stopPlayback();
+  }
+
+  function playVoice(audio, lang) {
+    if (!audio || !audio.getAttribute("src") || isRecording() || recording.starting || playback.active) return;
+    bindVoiceAudio(audio);
+    stopPlayback(false);
+    playback.audio = audio;
+    playback.key = voiceAudioKey(audio);
+    playback.active = true;
+    try { audio.currentTime = 0; } catch (e) { /* Ignore unsupported seek. */ }
+    const reportError = () => {
+      if (playback.audio !== audio) return;
+      playback.audio = null;
+      playback.key = null;
+      playback.active = false;
+      updateRecordingUI();
+      window.alert(TEXT[lang].playbackError);
+    };
+    try {
+      const result = audio.play();
+      if (result && typeof result.catch === "function") result.catch(reportError);
+    } catch (e) {
+      reportError();
+    }
+    updateRecordingUI();
+  }
+
+  function playVoiceButton(button, lang) {
+    if (!button) return;
+    const ref = refs[lang];
+    const audio = button.dataset.preview === "true"
+      ? ref.recordingPreview
+      : Array.from(sections[lang].querySelectorAll("audio[data-audio-id]"))
+        .find((candidate) => candidate.dataset.audioId === button.dataset.id);
+    if (audio && audio.dataset.ready !== "false" && audio.getAttribute("src")) {
+      playVoice(audio, lang);
+    }
+  }
+
+  function clearPendingRecording(requireConfirmation = false) {
     if (isRecording()) return;
+    if (requireConfirmation && recording.pendingBlob) {
+      let confirmed = false;
+      try {
+        confirmed = typeof window.confirm === "function" && window.confirm(TEXT[state.language].clearRecordingConfirm);
+      } catch (e) {
+        confirmed = false;
+      }
+      if (!confirmed) return;
+    }
+    stopPlayback();
     if (recording.pendingUrl) URL.revokeObjectURL(recording.pendingUrl);
     recording.pendingBlob = null;
     recording.pendingUrl = null;
     updateRecordingUI();
   }
 
-  async function saveRecordingForItem(id, blob) {
-    await putRecording(id, blob);
+  async function saveRecordingForItem(id, blob, lang) {
     const item = khataItems.find((entry) => entry.id === id);
+    // Never overwrite an existing saved note through the old rerecording path.
+    if (item && item.hasRecording) {
+      window.alert(TEXT[lang].recordingExists);
+      return;
+    }
+    await putRecording(id, blob);
     if (item) {
       item.hasRecording = true;
       saveKhata();
@@ -523,13 +665,17 @@
   }
 
   function revokeAudioPlayers() {
+    stopPlayback(false);
     document.querySelectorAll("audio[data-audio-id]").forEach((audio) => {
+      if (!audio.paused) audio.pause();
       const url = audioUrls.get(audio);
       if (url) {
         URL.revokeObjectURL(url);
         audioUrls.delete(audio);
       }
       audio.removeAttribute("src");
+      audio.dataset.ready = "false";
+      audio.hidden = true;
     });
   }
 
@@ -537,28 +683,38 @@
     const jobs = [];
     document.querySelectorAll("audio[data-audio-id]").forEach((audio) => {
       const id = audio.dataset.audioId;
+      bindVoiceAudio(audio);
+      audio.hidden = true;
+      audio.dataset.ready = "false";
       jobs.push((async () => {
         try {
           const blob = await getRecording(id);
           // The list may have been rerendered while IndexedDB was reading.
-          if (!blob || !audio.isConnected || !URL.createObjectURL) return;
+          if (!blob || !audio.isConnected || !URL.createObjectURL) {
+            audio.dataset.ready = "false";
+            return;
+          }
           const oldUrl = audioUrls.get(audio);
           if (oldUrl) URL.revokeObjectURL(oldUrl);
           const url = URL.createObjectURL(blob);
           audioUrls.set(audio, url);
           audio.src = url;
-          audio.hidden = false;
-        } catch (e) {
+          audio.dataset.ready = "true";
           audio.hidden = true;
+        } catch (e) {
+          audio.dataset.ready = "false";
+          audio.hidden = true;
+          audio.removeAttribute("src");
         }
       })());
     });
     await Promise.all(jobs);
+    updateRecordingUI();
   }
 
   async function startRecording(lang, targetId) {
     if (isRecording()) {
-      if (targetId && recording.targetId === targetId) stopRecording();
+      if (targetId && recording.targetId === targetId) stopVoice();
       return;
     }
     if (recording.starting) return;
@@ -566,6 +722,7 @@
       window.alert(TEXT[lang].recordingUnsupported);
       return;
     }
+    stopPlayback();
     if (targetId === null && recording.pendingBlob) clearPendingRecording();
 
     recording.starting = true;
@@ -593,7 +750,7 @@
         recording.targetId = null;
         recording.lang = null;
         if (targetId) {
-          saveRecordingForItem(targetId, blob).catch(() => window.alert(TEXT[lang].recordingSaveError));
+          saveRecordingForItem(targetId, blob, lang).catch(() => window.alert(TEXT[lang].recordingSaveError));
         } else {
           if (recording.pendingUrl) URL.revokeObjectURL(recording.pendingUrl);
           recording.pendingBlob = blob;
@@ -822,11 +979,18 @@
       ? `${lang === "ur" ? "کل قیمت" : "Gross"} ${formatPKR(grossTotal, lang)} · ${lang === "ur" ? "کاٹ" : "Cut"} ${formatPKR(cutTotal, lang)}`
       : "";
     const amountLabel = hasCut ? (lang === "ur" ? "خالص " : "Net ") : "";
-    const voiceLabel = hasRecording ? TEXT[lang].replaceVoice : TEXT[lang].addVoice;
-    const audio = hasRecording ? `<audio controls data-audio-id="${item.id}" hidden></audio>` : "";
-    const recordingControls = isDeleted
-      ? (hasRecording ? `<div class="kh-recording">${audio}</div>` : "")
-      : `<div class="kh-recording">${audio}<button class="kh-voice-button" type="button" data-action="record-item" data-id="${item.id}">${voiceLabel}</button></div>`;
+    const audio = hasRecording ? `<audio data-audio-id="${item.id}" data-ready="false" hidden></audio>` : "";
+    const playbackControls = hasRecording ? `
+      <div class="voice-playback-actions">
+        <button class="btn btn-play-voice kh-voice-button" type="button" data-action="play-voice" data-id="${item.id}">${TEXT[lang].playVoice}</button>
+        <button class="btn btn-stop-voice kh-voice-button" type="button" data-action="stop-voice" data-id="${item.id}">${TEXT[lang].stop}</button>
+      </div>` : "";
+    const recordControl = !isDeleted && !hasRecording
+      ? `<button class="btn btn-voice kh-voice-button" type="button" data-action="record-item" data-id="${item.id}">${TEXT[lang].addVoice}</button>`
+      : "";
+    const recordingControls = (hasRecording || recordControl)
+      ? `<div class="kh-recording">${audio}${playbackControls}${recordControl}</div>`
+      : "";
     const deletedMeta = isDeleted
       ? `<div class="kh-deleted-meta">${TEXT[lang].deletedOn} ${formatDeletedDate(item.deletedAt, lang)} · ${retentionLabel(item.deletedAt, lang)}</div>`
       : "";
@@ -996,13 +1160,24 @@
     }
     if (ref.addKhata) ref.addKhata.addEventListener("click", () => switchView("calc"));
     if (ref.recordCalculation) ref.recordCalculation.addEventListener("click", () => startRecording(lang, null));
-    if (ref.stopRecording) ref.stopRecording.addEventListener("click", stopRecording);
-    if (ref.clearRecording) ref.clearRecording.addEventListener("click", clearPendingRecording);
+    if (ref.playRecording) ref.playRecording.addEventListener("click", () => playVoiceButton(ref.playRecording, lang));
+    if (ref.stopRecording) ref.stopRecording.addEventListener("click", stopVoice);
+    if (ref.clearRecording) ref.clearRecording.addEventListener("click", () => clearPendingRecording(true));
     if (ref.khataList) {
       ref.khataList.addEventListener("click", (event) => {
+        const playButton = event.target.closest ? event.target.closest('[data-action="play-voice"]') : null;
+        if (playButton) {
+          playVoiceButton(playButton, lang);
+          return;
+        }
+        const stopButton = event.target.closest ? event.target.closest('[data-action="stop-voice"]') : null;
+        if (stopButton) {
+          stopVoice();
+          return;
+        }
         const button = event.target.closest ? event.target.closest('[data-action="record-item"]') : null;
         if (!button) return;
-        if (isRecording() && recording.targetId === button.dataset.id) stopRecording();
+        if (isRecording() && recording.targetId === button.dataset.id) stopVoice();
         else startRecording(lang, button.dataset.id);
       });
     }
@@ -1013,6 +1188,16 @@
     }
     if (ref.deletedList) {
       ref.deletedList.addEventListener("click", (event) => {
+        const playButton = event.target.closest ? event.target.closest('[data-action="play-voice"]') : null;
+        if (playButton) {
+          playVoiceButton(playButton, lang);
+          return;
+        }
+        const stopButton = event.target.closest ? event.target.closest('[data-action="stop-voice"]') : null;
+        if (stopButton) {
+          stopVoice();
+          return;
+        }
         const button = event.target.closest ? event.target.closest('[data-action="restore-item"]') : null;
         if (button) restoreItem(button.dataset.id);
       });

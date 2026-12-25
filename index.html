@@ -112,13 +112,14 @@
 
         <div class="voice-record">
           <span class="label">Voice recording</span>
-          <p class="hint">Optional: record a note to remember this calculation.</p>
+          <p class="hint">Record a note, then use Play Voice to listen. Stop stops recording or playback.</p>
           <div class="voice-actions">
             <button class="btn btn-voice" type="button" data-action="record-calculation">🎤 Record</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="stop-recording" disabled>■ Stop</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-recording" disabled>🗑 Remove</button>
+            <button class="btn btn-play-voice" type="button" data-action="play-voice" data-role="play-recording" data-preview="true" disabled hidden>▶ Play Voice</button>
+            <button class="btn btn-stop-voice" type="button" data-action="stop-recording" disabled>■ Stop</button>
+            <button class="btn btn-ghost btn-sm voice-remove" type="button" data-action="clear-recording" disabled>🗑 Remove recording</button>
           </div>
-          <audio class="recording-preview" data-role="recording-preview" controls hidden></audio>
+          <audio class="recording-preview" data-role="recording-preview" hidden></audio>
           <p class="hint recording-status" data-role="recording-status" aria-live="polite"></p>
         </div>
 
@@ -259,13 +260,14 @@
 
         <div class="voice-record">
           <span class="label">آواز کی ریکارڈنگ</span>
-          <p class="hint">اختیاری: اس حساب کو یاد رکھنے کے لیے آواز ریکارڈ کریں۔</p>
+          <p class="hint">ریکارڈ کرنے کے بعد آواز چلائیں دبائیں۔ روکیں ریکارڈنگ یا چلنے والی آواز روکے گا۔</p>
           <div class="voice-actions">
             <button class="btn btn-voice" type="button" data-action="record-calculation">🎤 ریکارڈ</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="stop-recording" disabled>■ روکیں</button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-recording" disabled>🗑 ہٹائیں</button>
+            <button class="btn btn-play-voice" type="button" data-action="play-voice" data-role="play-recording" data-preview="true" disabled hidden>▶ آواز چلائیں</button>
+            <button class="btn btn-stop-voice" type="button" data-action="stop-recording" disabled>■ روکیں</button>
+            <button class="btn btn-ghost btn-sm voice-remove" type="button" data-action="clear-recording" disabled>🗑 ریکارڈنگ ہٹائیں</button>
           </div>
-          <audio class="recording-preview" data-role="recording-preview" controls hidden></audio>
+          <audio class="recording-preview" data-role="recording-preview" hidden></audio>
           <p class="hint recording-status" data-role="recording-status" aria-live="polite"></p>
         </div>
 

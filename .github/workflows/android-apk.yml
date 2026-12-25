@@ -60,9 +60,19 @@ jobs:
           unzip -t "$APK" >/dev/null
           unzip -p "$APK" assets/public/index.html | grep -q 'data-action="toggle-deleted"'
           unzip -p "$APK" assets/public/index.html | grep -q 'assets/icon-only.svg'
+          unzip -p "$APK" assets/public/index.html | grep -q 'data-action="play-voice"'
+          unzip -p "$APK" assets/public/app.js | grep -q 'playVoice'
+          if unzip -p "$APK" assets/public/app.js | grep -q 'replaceVoice'; then
+            echo 'Replace voice action is still present' >&2
+            exit 1
+          fi
+          if unzip -p "$APK" assets/public/index.html assets/public/app.js | grep -Eq '<audio[^>]*controls'; then
+            echo 'Native audio controls are still present' >&2
+            exit 1
+          fi
           unzip -p "$APK" assets/capacitor.config.json | grep -Eq '"adjustMarginsForEdgeToEdge"[[:space:]]*:[[:space:]]*"force"'
-          grep -q 'versionCode 2' android/app/build.gradle
-          grep -q 'versionName "1.1.0"' android/app/build.gradle
+          grep -q 'versionCode 3' android/app/build.gradle
+          grep -q 'versionName "1.2.0"' android/app/build.gradle
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
           test -n "$APKSIGNER"
           "$APKSIGNER" verify "$APK"
@@ -81,10 +91,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p release
-          cp android/app/build/outputs/apk/debug/app-debug.apk release/Khata-v1.1.0.apk
-          notes=$'Khata Android APK v1.1.0\n\nInstallable Android build with English and Urdu interfaces, crop calculations, Khata ledger, optional voice recordings, and confirmed reversible deletion with 30-day retention.\n\nThis update adds a distinct ledger-and-wheat launcher icon and moves the language buttons below the Android status bar.\n\nThis is a debug-signed APK for direct installation, not a Play Store release-signed build.\nBuild commit: ${{ github.sha }}'
-          if gh release view v1.1.0 --repo DarkStorm909/Khata >/dev/null 2>&1; then
-            gh release upload v1.1.0 release/Khata-v1.1.0.apk --repo DarkStorm909/Khata --clobber
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Khata-v1.2.0.apk
+          notes=$'Khata Android APK v1.2.0\n\nInstallable Android build with English and Urdu interfaces, crop calculations, Khata ledger, optional voice recordings, and confirmed reversible deletion with 30-day retention.\n\nThis update adds large Play Voice and Stop buttons, removes the old rerecording action and native audio menus, and asks for confirmation before removing an unsaved recording.\n\nThis is a debug-signed APK for direct installation, not a Play Store release-signed build.\nBuild commit: ${{ github.sha }}'
+          if gh release view v1.2.0 --repo DarkStorm909/Khata >/dev/null 2>&1; then
+            gh release upload v1.2.0 release/Khata-v1.2.0.apk --repo DarkStorm909/Khata --clobber
           else
-            gh release create v1.1.0 release/Khata-v1.1.0.apk --repo DarkStorm909/Khata --title "Khata Android APK v1.1.0" --notes "$notes" --target "${{ github.sha }}"
+            gh release create v1.2.0 release/Khata-v1.2.0.apk --repo DarkStorm909/Khata --title "Khata Android APK v1.2.0" --notes "$notes" --target "${{ github.sha }}"
           fi

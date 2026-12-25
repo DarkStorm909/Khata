@@ -10,10 +10,13 @@ add another record — all in Pakistani Rupees (Rs).
   full English interface and a full Urdu interface. Urdu is right-to-left.
 - 📒 **Khata / کھاتا home** — the default view shows all saved Khata details, per-item
   amounts, and the grand total. **Add Khata / کھاتا شامل کریں** opens **Calculation / حساب**.
-- 🎤 **Optional voice notes** — record a calculation before saving, or add/replace audio
-  on an existing Khata entry. Recordings are optional; Save Khata works without them.
-  Audio is stored in the browser with its Khata record (IndexedDB), while the record
-  details remain in localStorage. Microphone permission is requested only when recording.
+- 🎤 **Optional voice notes** — record a calculation before saving, or add audio to an
+  existing Khata entry. Large **Play Voice** and **Stop** buttons let you listen without
+  replacing the recording; the old rerecording action and native audio menus are removed.
+  Removing an unsaved recording asks for confirmation. Recordings are optional; Save Khata
+  works without them. Audio is stored in the browser
+  with its Khata record (IndexedDB), while the record details remain in localStorage.
+  Microphone permission is requested only when recording.
 - 🗑 **Confirmed, reversible deletion** — every deletion asks for confirmation first.
   Deleted calculations move into **Deleted Calculations** inside Khata (not a third main
   section), where they can be restored. They are kept for up to **30 days**; expired
