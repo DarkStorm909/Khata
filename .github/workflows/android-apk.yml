@@ -42,15 +42,24 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Sync Android web assets
+        run: npx cap sync android
+
+      - name: Configure Android microphone permissions
+        run: node scripts/configure-android.js
+
       - name: Build installable APK
         run: |
           set -o pipefail
-          npm run android:build 2>&1 | tee /tmp/khata-android-build.log
+          cd android
+          bash ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/khata-android-build.log
 
       - name: Show build diagnostics
         if: failure()
         run: |
-          tail -120 /tmp/khata-android-build.log | sed 's/%/%25/g; s/^/::error::/'
+          if [ -f /tmp/khata-android-build.log ]; then
+            tail -120 /tmp/khata-android-build.log | sed 's/%/%25/g; s/^/::error::/'
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
