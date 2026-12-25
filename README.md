@@ -51,7 +51,7 @@ The workflow copies the same `index.html`, `app.js`, `crops.js`, and `styles.css
 into the APK, so the Android app does not maintain a separate copy of the web app.
 It also configures the microphone permissions required by voice recording.
 
-To build locally, install Node.js 22, Java 17, and the Android SDK, then run:
+To build locally, install Node.js 22, Java 21, and the Android SDK, then run:
 ```bash
 npm ci
 npm run prepare:android

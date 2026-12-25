@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
@@ -49,25 +49,7 @@ jobs:
         run: node scripts/configure-android.js
 
       - name: Build installable APK
-        run: |
-          set -o pipefail
-          cd android
-          bash ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/khata-android-build.log
-
-      - name: Show build diagnostics
-        if: failure()
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          path = Path('/tmp/khata-android-build.log')
-          lines = path.read_text(errors='replace').splitlines() if path.exists() else []
-          pattern = re.compile(r'What went wrong|FAILURE:|Could not|Caused by:|Execution failed|SDK location|Permission denied|No such file|not found|Failed to|failed to', re.I)
-          selected = [line for line in lines if pattern.search(line)]
-          text = '\n'.join(selected[-60:]) if selected else '\n'.join(lines[-100:])
-          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-          print('::error::' + text)
-          PY
+        run: cd android && bash ./gradlew assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
