@@ -1,21 +1,28 @@
-# Khata 🌾 کھاتہ
+# Khata 🌾 کھاتا
 
 A simple, mobile-first **Crop Price Calculator** for popular crops in **Pakistan**.
-Calculate a crop’s price by entering its **weight** and **rate**, and keep a running
-**Khata (ledger)** of multiple crop sales — all in Pakistani Rupees (Rs).
+**Khata (کھاتا)** is the home view: it shows every saved calculation and its grand total.
+Tap **Add Khata / کھاتا شامل کریں** to open the existing **Calculation / حساب** form and
+add another record — all in Pakistani Rupees (Rs).
 
 ## Features
 - 🌐 **English and Urdu sections** — use the buttons at the top to switch between a
   full English interface and a full Urdu interface. Urdu is right-to-left.
-- 🌾 **Calculator (حساب)** — pick a crop, enter weight and rate, get the total instantly.
+- 📒 **Khata / کھاتا home** — the default view shows all saved Khata details, per-item
+  amounts, and the grand total. **Add Khata / کھاتا شامل کریں** opens **Calculation / حساب**.
+- 🎤 **Optional voice notes** — record a calculation before saving, or add/replace audio
+  on an existing Khata entry. Recordings are optional; Save Khata works without them.
+  Audio is stored in the browser with its Khata record (IndexedDB), while the record
+  details remain in localStorage. Microphone permission is requested only when recording.
+- 🌾 **Calculation (حساب)** — pick a crop, enter weight and rate, get the total instantly.
   - Weight units: **Kg**, **Maund (40 kg / من)**, **Ton (1000 kg)**.
   - Rate units: **per Kg** or **per Maund**.
 - ✂️ **Cut (کاٹ)** — enter a rupee deduction **per kg, per Maund, or per Ton** in the same
-  Calculator. It uses the same **Weight** and **Rate**; see **Total Amount**, **Cut Amount**, and
+  Calculation. It uses the same **Weight** and **Rate**; see **Total Amount**, **Cut Amount**, and
   **Net Amount**. Leave the Cut rate blank for no deduction.
-- 📒 **Khata (کھاتہ / ledger)** — add several crops as line items, see per-item
-  amounts and a **grand total**. Entries with Cut use the **Net Price**. Saved automatically
-  in your browser (localStorage) and shared between both language sections.
+- 📒 **Khata ledger** — add several crops as line items, see per-item amounts and a
+  **grand total**. Entries with Cut use the **Net Price**. Saved automatically in your
+  browser and shared between both language sections; removing an entry also removes its audio.
 - 🇵🇰 Pakistani-style number formatting (`1,23,456`) and PKR currency.
 - ⚡ **Zero build step** — plain HTML/CSS/JS, deploys straight to Vercel as a static site.
 

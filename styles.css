@@ -241,6 +241,39 @@ input[type="number"] { direction: ltr; }
   color: var(--muted);
 }
 
+/* Voice recording */
+.voice-record {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.voice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.btn-voice {
+  background: var(--green-700);
+  color: #fff;
+  min-height: 56px;
+  border: 2px solid var(--green-900);
+}
+.recording-preview { width: 100%; margin-top: 10px; }
+.recording-status { margin-top: 8px; }
+.khata-add-action { margin-bottom: 16px; }
+.kh-recording { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.kh-recording audio { width: 100%; max-width: 280px; height: 36px; }
+.kh-voice-button {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  background: var(--green-100);
+  color: var(--green-700);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.kh-voice-button:disabled { opacity: 0.5; cursor: not-allowed; }
+
 /* Buttons */
 .actions { display: flex; }
 .btn {
@@ -256,6 +289,7 @@ input[type="number"] { direction: ltr; }
   transition: transform 0.08s ease, filter 0.15s ease;
 }
 .btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-primary {
   background: var(--green-700);
   color: #fff;

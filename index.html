@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Language section buttons stay in fixed positions at the top. -->
+  <!-- Language buttons remain fixed at the top. -->
   <nav class="language-switch" role="tablist" aria-label="Language" dir="ltr">
     <button class="language-button active" type="button" role="tab" aria-selected="true" data-language="en" lang="en" dir="ltr">English</button>
     <button class="language-button" type="button" role="tab" aria-selected="false" data-language="ur" lang="ur" dir="rtl">اردو</button>
@@ -28,14 +28,14 @@
         </div>
       </header>
 
-      <nav class="tabs" role="tablist" aria-label="Calculator sections">
-        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="calc">🧮 Calculator</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-view="khata">
+      <nav class="tabs" role="tablist" aria-label="Khata sections">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="khata">
           📒 Khata <span class="badge" data-role="khata-count">0</span>
         </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="calc">🧮 Calculation</button>
       </nav>
 
-      <section class="view active" data-panel="calc" role="tabpanel">
+      <section class="view" data-panel="calc" role="tabpanel" hidden>
         <div class="card">
           <label class="field">
             <span class="label">Crop</span>
@@ -109,19 +109,34 @@
           </div>
         </div>
 
+        <div class="voice-record">
+          <span class="label">Voice recording</span>
+          <p class="hint">Optional: record a note to remember this calculation.</p>
+          <div class="voice-actions">
+            <button class="btn btn-voice" type="button" data-action="record-calculation">🎤 Record</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="stop-recording" disabled>■ Stop</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-recording" disabled>🗑 Remove</button>
+          </div>
+          <audio class="recording-preview" data-role="recording-preview" controls hidden></audio>
+          <p class="hint recording-status" data-role="recording-status" aria-live="polite"></p>
+        </div>
+
         <div class="actions">
-          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ Add to Khata</button>
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">💾 Save Khata</button>
         </div>
       </section>
 
-      <section class="view" data-panel="khata" role="tabpanel" hidden>
+      <section class="view active" data-panel="khata" role="tabpanel">
+        <div class="actions khata-add-action">
+          <button class="btn btn-primary" type="button" data-action="add-khata">➕ Add Khata</button>
+        </div>
         <div class="card">
           <div class="khata-head">
-            <h2>Ledger</h2>
+            <h2>Khata</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 Clear</button>
           </div>
           <div data-role="khata-empty" class="empty">
-            <p>No items yet. Use the <b>Calculator</b> and tap <b>“Add to Khata”</b> to build your crop sale record.</p>
+            <p>No items yet. Tap <b>“Add Khata”</b> to open the Calculation and save your first record.</p>
           </div>
           <ul data-role="khata-list" class="khata-list"></ul>
           <div data-role="grand-total" class="grand-total" hidden>
@@ -146,20 +161,20 @@
         <div class="brand">
           <span class="brand-logo">🌾</span>
           <div>
-            <h1>کھاتہ</h1>
+            <h1>کھاتا</h1>
             <p class="tagline">فصل کی قیمت کا کیلکولیٹر · پاکستان</p>
           </div>
         </div>
       </header>
 
-      <nav class="tabs" role="tablist" aria-label="حساب کے حصے">
-        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="calc">🧮 حساب</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-view="khata">
-          📒 کھاتہ <span class="badge" data-role="khata-count">0</span>
+      <nav class="tabs" role="tablist" aria-label="کھاتا کے حصے">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="khata">
+          📒 کھاتا <span class="badge" data-role="khata-count">0</span>
         </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="calc">🧮 حساب</button>
       </nav>
 
-      <section class="view active" data-panel="calc" role="tabpanel">
+      <section class="view" data-panel="calc" role="tabpanel" hidden>
         <div class="card">
           <label class="field">
             <span class="label">فصل</span>
@@ -233,19 +248,34 @@
           </div>
         </div>
 
+        <div class="voice-record">
+          <span class="label">آواز کی ریکارڈنگ</span>
+          <p class="hint">اختیاری: اس حساب کو یاد رکھنے کے لیے آواز ریکارڈ کریں۔</p>
+          <div class="voice-actions">
+            <button class="btn btn-voice" type="button" data-action="record-calculation">🎤 ریکارڈ</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="stop-recording" disabled>■ روکیں</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-recording" disabled>🗑 ہٹائیں</button>
+          </div>
+          <audio class="recording-preview" data-role="recording-preview" controls hidden></audio>
+          <p class="hint recording-status" data-role="recording-status" aria-live="polite"></p>
+        </div>
+
         <div class="actions">
-          <button class="btn btn-primary" type="button" data-action="add-to-khata">➕ کھاتے میں شامل کریں</button>
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">💾 کھاتا محفوظ کریں</button>
         </div>
       </section>
 
-      <section class="view" data-panel="khata" role="tabpanel" hidden>
+      <section class="view active" data-panel="khata" role="tabpanel">
+        <div class="actions khata-add-action">
+          <button class="btn btn-primary" type="button" data-action="add-khata">➕ کھاتا شامل کریں</button>
+        </div>
         <div class="card">
           <div class="khata-head">
-            <h2>کھاتہ</h2>
+            <h2>کھاتا</h2>
             <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 صاف کریں</button>
           </div>
           <div data-role="khata-empty" class="empty">
-            <p>ابھی کوئی چیز شامل نہیں ہے۔ <b>حساب</b> والے حصے میں فصل، وزن اور ریٹ درج کریں، پھر <b>“کھاتے میں شامل کریں”</b> دبائیں۔</p>
+            <p>ابھی کوئی چیز شامل نہیں ہے۔ <b>“کھاتا شامل کریں”</b> دبا کر حساب کھولیں اور اپنا پہلا ریکارڈ محفوظ کریں۔</p>
           </div>
           <ul data-role="khata-list" class="khata-list"></ul>
           <div data-role="grand-total" class="grand-total" hidden>
