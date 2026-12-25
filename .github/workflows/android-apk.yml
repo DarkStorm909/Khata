@@ -57,12 +57,17 @@ jobs:
       - name: Show build diagnostics
         if: failure()
         run: |
-          if [ -f /tmp/khata-android-build.log ]; then
-            {
-              echo '--- KEY BUILD ERRORS ---'
-              grep -i -E -B4 -A12 'what went wrong|could not|exception|caused by|sdk|failed|error' /tmp/khata-android-build.log | head -180 || true
-            } | sed 's/%/%25/g; s/^/::error::/'
-          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path('/tmp/khata-android-build.log')
+          lines = path.read_text(errors='replace').splitlines() if path.exists() else []
+          pattern = re.compile(r'What went wrong|FAILURE:|Could not|Caused by:|Execution failed|SDK location|Permission denied|No such file|not found|Failed to|failed to', re.I)
+          selected = [line for line in lines if pattern.search(line)]
+          text = '\n'.join(selected[-60:]) if selected else '\n'.join(lines[-100:])
+          text = text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          print('::error::' + text)
+          PY
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
