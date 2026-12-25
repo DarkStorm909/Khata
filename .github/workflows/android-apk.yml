@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-apk:
@@ -51,6 +51,15 @@ jobs:
       - name: Build installable APK
         run: cd android && bash ./gradlew assembleDebug --no-daemon
 
+      - name: Validate APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -t "$APK" >/dev/null
+          unzip -p "$APK" assets/public/index.html | grep -q 'data-action="toggle-deleted"'
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify "$APK"
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -58,3 +67,17 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK to GitHub release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Khata-v1.0.0.apk
+          notes=$'Khata Android APK v1.0.0\n\nInstallable Android build with English and Urdu interfaces, crop calculations, Khata ledger, optional voice recordings, and confirmed reversible deletion with 30-day retention.\n\nThis is a debug-signed APK for direct installation, not a Play Store release-signed build.\nBuild commit: ${{ github.sha }}'
+          if gh release view v1.0.0 --repo DarkStorm909/Khata >/dev/null 2>&1; then
+            gh release upload v1.0.0 release/Khata-v1.0.0.apk --repo DarkStorm909/Khata --clobber
+          else
+            gh release create v1.0.0 release/Khata-v1.0.0.apk --repo DarkStorm909/Khata --title "Khata Android APK v1.0.0" --notes "$notes" --target "${{ github.sha }}"
+          fi
