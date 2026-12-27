@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="assets/icon-only.svg" type="image/svg+xml" />
+  <meta name="description" content="Khata — a simple crop price calculator for popular crops in Pakistan. Calculate crop prices by weight in PKR." />
+  <meta name="theme-color" content="#1f7a3d" />
+  <title>Khata — Crop Price Calculator (Pakistan)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Language buttons remain fixed at the top. -->
+  <nav class="language-switch" role="tablist" aria-label="Language" dir="ltr">
+    <button class="language-button active" type="button" role="tab" aria-selected="true" data-language="en" lang="en" dir="ltr">English</button>
+    <button class="language-button" type="button" role="tab" aria-selected="false" data-language="ur" lang="ur" dir="rtl">اردو</button>
+  </nav>
+
+  <main class="language-sections">
+    <!-- ===================== FULL ENGLISH SECTION ===================== -->
+    <section id="english-section" class="language-section" lang="en" dir="ltr">
+      <header class="app-header">
+        <div class="header-row">
+          <div class="brand">
+            <span class="brand-logo">🌾</span>
+            <div>
+              <h1>Khata</h1>
+              <p class="tagline">Crop Price Calculator · Pakistan</p>
+            </div>
+          </div>
+          <button class="settings-button" type="button" data-action="open-settings" aria-haspopup="dialog">
+            <span aria-hidden="true">⚙️</span><span>Settings</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="Khata sections">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="khata">
+          📒 Khata <span class="badge" data-role="khata-count">0</span>
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="calc">🧮 Calculation</button>
+      </nav>
+
+      <section class="view" data-panel="calc" role="tabpanel" hidden>
+        <div class="card">
+          <div class="field">
+            <span class="label">Crop</span>
+            <select class="control" data-role="crop" data-custom-select aria-label="Crop"></select>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Weight</span>
+              <input class="control" data-role="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" />
+            </label>
+            <div class="field">
+              <span class="label">Unit</span>
+              <select class="control" data-role="weight-unit" data-custom-select aria-label="Unit">
+                <option value="kg">Kg</option>
+                <option value="maund" selected>Maund (40 kg)</option>
+                <option value="ton">Ton (1000 kg)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Rate</span>
+              <input class="control" data-role="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 3900" />
+            </label>
+            <div class="field">
+              <span class="label">Per</span>
+              <select class="control" data-role="rate-unit" data-custom-select aria-label="Rate unit">
+                <option value="maund" selected>per Maund</option>
+                <option value="kg">per Kg</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="hint" data-role="rate-hint"></p>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">Cut (Rs)</span>
+              <input class="control" data-role="cut-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 15" />
+            </label>
+            <div class="field">
+              <span class="label">Cut per</span>
+              <select class="control" data-role="cut-per" data-custom-select aria-label="Cut unit">
+                <option value="kg" selected>per Kg</option>
+                <option value="maund">per Maund</option>
+                <option value="ton">per Ton</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">Cut is deducted from the price. Example: Rs 15 per kg or Rs 300 per Maund. Leave blank for no cut.</p>
+        </div>
+
+        <div class="result card" id="result">
+          <div class="amount-grid">
+            <div class="amount-box">
+              <span class="amount-label">Total Amount</span>
+              <span class="result-amount plain-amount" data-role="total" aria-live="polite">Rs 0</span>
+              <div class="breakdown" data-role="breakdown"></div>
+            </div>
+            <div class="amount-box cut-result" data-role="cut-result">
+              <span class="amount-label">Cut Amount</span>
+              <span class="result-amount plain-amount" data-role="cut-total" aria-live="polite">Rs 0</span>
+              <div class="breakdown" data-role="cut-breakdown"></div>
+            </div>
+          </div>
+          <div class="net-amount-box">
+            <span class="amount-label">Net Amount</span>
+            <strong class="net-amount" data-role="net-price" aria-live="polite">Rs 0</strong>
+          </div>
+        </div>
+
+        <div class="voice-record">
+          <span class="label">Voice recording</span>
+          <p class="hint">Record a note, then use Play Voice to listen. Stop stops recording or playback.</p>
+          <div class="voice-actions">
+            <button class="btn btn-voice" type="button" data-action="record-calculation">🎤 Record</button>
+            <button class="btn btn-play-voice" type="button" data-action="play-voice" data-role="play-recording" data-preview="true" disabled hidden>▶ Play Voice</button>
+            <button class="btn btn-stop-voice" type="button" data-action="stop-recording" disabled>■ Stop</button>
+            <button class="btn btn-ghost btn-sm voice-remove" type="button" data-action="clear-recording" disabled>🗑 Remove recording</button>
+          </div>
+          <audio class="recording-preview" data-role="recording-preview" hidden></audio>
+          <p class="hint recording-status" data-role="recording-status" aria-live="polite"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">💾 Save Khata</button>
+        </div>
+      </section>
+
+      <section class="view active" data-panel="khata" role="tabpanel">
+        <div class="actions khata-add-action">
+          <button class="btn btn-primary" type="button" data-action="add-khata">➕ Add Khata</button>
+        </div>
+        <div class="card">
+          <div class="khata-head">
+            <h2>Khata</h2>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 Delete all</button>
+          </div>
+          <div data-role="khata-empty" class="empty">
+            <p>No items yet. Tap <b>“Add Khata”</b> to open the Calculation and save your first record.</p>
+          </div>
+          <ul data-role="khata-list" class="khata-list"></ul>
+          <div data-role="grand-total" class="grand-total" hidden>
+            <span>Grand Total</span>
+            <strong data-role="grand-total-amount" aria-live="polite">Rs 0</strong>
+          </div>
+          <button class="deleted-button" type="button" data-action="toggle-deleted" aria-expanded="false" aria-controls="deleted-panel-en">
+            🗑 Deleted Calculations <span class="badge" data-role="deleted-count">0</span>
+          </button>
+          <div class="deleted-panel" data-role="deleted-panel" id="deleted-panel-en" hidden>
+            <p class="hint deleted-hint">Deleted calculations are kept for 30 days. Restore them before they are permanently removed.</p>
+            <div data-role="deleted-empty" class="empty">No deleted calculations.</div>
+            <ul data-role="deleted-list" class="khata-list deleted-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <p>Rates are <b>illustrative defaults</b>. Open <b>Settings</b> to fix a rate for each crop. Saved Khata entries never change. Prices are in Pakistani Rupees (Rs).</p>
+        <details>
+          <summary>Rate guide</summary>
+          <div data-role="rate-guide" class="rate-guide"></div>
+        </details>
+      </footer>
+    </section>
+
+    <!-- ===================== FULL URDU SECTION ===================== -->
+    <section id="urdu-section" class="language-section" lang="ur" dir="rtl" hidden>
+      <header class="app-header">
+        <div class="header-row">
+          <div class="brand">
+            <span class="brand-logo">🌾</span>
+            <div>
+              <h1>کھاتا</h1>
+              <p class="tagline">فصل کی قیمت کا کیلکولیٹر · پاکستان</p>
+            </div>
+          </div>
+          <button class="settings-button" type="button" data-action="open-settings" aria-haspopup="dialog">
+            <span aria-hidden="true">⚙️</span><span>ترتیبات</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="کھاتا کے حصے">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-view="khata">
+          📒 کھاتا <span class="badge" data-role="khata-count">0</span>
+        </button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-view="calc">🧮 حساب</button>
+      </nav>
+
+      <section class="view" data-panel="calc" role="tabpanel" hidden>
+        <div class="card">
+          <div class="field">
+            <span class="label">فصل</span>
+            <select class="control" data-role="crop" data-custom-select aria-label="فصل"></select>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">وزن</span>
+              <input class="control" data-role="weight" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 50" />
+            </label>
+            <div class="field">
+              <span class="label">یونٹ</span>
+              <select class="control" data-role="weight-unit" data-custom-select aria-label="یونٹ">
+                <option value="kg">کلوگرام</option>
+                <option value="maund" selected>من (40 کلوگرام)</option>
+                <option value="ton">ٹن (1000 کلوگرام)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">ریٹ</span>
+              <input class="control" data-role="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 3900" />
+            </label>
+            <div class="field">
+              <span class="label">فی</span>
+              <select class="control" data-role="rate-unit" data-custom-select aria-label="ریٹ کا یونٹ">
+                <option value="maund" selected>فی من</option>
+                <option value="kg">فی کلوگرام</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="hint" data-role="rate-hint"></p>
+
+          <div class="row">
+            <label class="field grow">
+              <span class="label">کاٹ (روپے)</span>
+              <input class="control" data-role="cut-rate" type="number" inputmode="decimal" min="0" step="any" placeholder="مثلاً 15" />
+            </label>
+            <div class="field">
+              <span class="label">کاٹ فی</span>
+              <select class="control" data-role="cut-per" data-custom-select aria-label="کاٹ کا یونٹ">
+                <option value="kg" selected>فی کلوگرام</option>
+                <option value="maund">فی من</option>
+                <option value="ton">فی ٹن</option>
+              </select>
+            </div>
+          </div>
+          <p class="hint">کاٹ قیمت سے منہا ہوتا ہے۔ مثال: 15 روپے فی کلوگرام یا 300 روپے فی من۔ ضرورت نہ ہو تو خالی چھوڑ دیں۔</p>
+        </div>
+
+        <div class="result card" id="result-ur">
+          <div class="amount-grid">
+            <div class="amount-box">
+              <span class="amount-label">کل رقم</span>
+              <span class="result-amount plain-amount" data-role="total" aria-live="polite">0 روپے</span>
+              <div class="breakdown" data-role="breakdown"></div>
+            </div>
+            <div class="amount-box cut-result" data-role="cut-result">
+              <span class="amount-label">کاٹ کی رقم</span>
+              <span class="result-amount plain-amount" data-role="cut-total" aria-live="polite">0 روپے</span>
+              <div class="breakdown" data-role="cut-breakdown"></div>
+            </div>
+          </div>
+          <div class="net-amount-box">
+            <span class="amount-label">خالص رقم</span>
+            <strong class="net-amount" data-role="net-price" aria-live="polite">0 روپے</strong>
+          </div>
+        </div>
+
+        <div class="voice-record">
+          <span class="label">آواز کی ریکارڈنگ</span>
+          <p class="hint">ریکارڈ کرنے کے بعد آواز چلائیں دبائیں۔ روکیں ریکارڈنگ یا چلنے والی آواز روکے گا۔</p>
+          <div class="voice-actions">
+            <button class="btn btn-voice" type="button" data-action="record-calculation">🎤 ریکارڈ</button>
+            <button class="btn btn-play-voice" type="button" data-action="play-voice" data-role="play-recording" data-preview="true" disabled hidden>▶ آواز چلائیں</button>
+            <button class="btn btn-stop-voice" type="button" data-action="stop-recording" disabled>■ روکیں</button>
+            <button class="btn btn-ghost btn-sm voice-remove" type="button" data-action="clear-recording" disabled>🗑 ریکارڈنگ ہٹائیں</button>
+          </div>
+          <audio class="recording-preview" data-role="recording-preview" hidden></audio>
+          <p class="hint recording-status" data-role="recording-status" aria-live="polite"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="button" data-action="add-to-khata">💾 کھاتا محفوظ کریں</button>
+        </div>
+      </section>
+
+      <section class="view active" data-panel="khata" role="tabpanel">
+        <div class="actions khata-add-action">
+          <button class="btn btn-primary" type="button" data-action="add-khata">➕ کھاتا شامل کریں</button>
+        </div>
+        <div class="card">
+          <div class="khata-head">
+            <h2>کھاتا</h2>
+            <button class="btn btn-ghost btn-sm" type="button" data-action="clear-khata">🗑 سب حذف کریں</button>
+          </div>
+          <div data-role="khata-empty" class="empty">
+            <p>ابھی کوئی چیز شامل نہیں ہے۔ <b>“کھاتا شامل کریں”</b> دبا کر حساب کھولیں اور اپنا پہلا ریکارڈ محفوظ کریں۔</p>
+          </div>
+          <ul data-role="khata-list" class="khata-list"></ul>
+          <div data-role="grand-total" class="grand-total" hidden>
+            <span>کل رقم</span>
+            <strong data-role="grand-total-amount" aria-live="polite">0 روپے</strong>
+          </div>
+          <button class="deleted-button" type="button" data-action="toggle-deleted" aria-expanded="false" aria-controls="deleted-panel-ur">
+            🗑 حذف شدہ حسابات <span class="badge" data-role="deleted-count">0</span>
+          </button>
+          <div class="deleted-panel" data-role="deleted-panel" id="deleted-panel-ur" hidden>
+            <p class="hint deleted-hint">حذف شدہ حسابات 30 دن تک محفوظ رہتے ہیں۔ مستقل حذف ہونے سے پہلے انہیں بحال کریں۔</p>
+            <div data-role="deleted-empty" class="empty">کوئی حذف شدہ حساب نہیں ہے۔</div>
+            <ul data-role="deleted-list" class="khata-list deleted-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <footer class="app-footer">
+        <p>دکھائے گئے ریٹ <b>صرف مثال کے طور پر</b> ہیں۔ ہر فصل کا طے شدہ ریٹ <b>ترتیبات</b> میں محفوظ کریں؛ محفوظ کھاتا کے اندراجات تبدیل نہیں ہوں گے۔ قیمتیں پاکستانی روپوں میں ہیں۔</p>
+        <details>
+          <summary>ریٹ گائیڈ</summary>
+          <div data-role="rate-guide" class="rate-guide"></div>
+        </details>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Custom touch-friendly pickers replace the basic native dropdown UI. -->
+  <dialog id="crop-picker" class="picker-dialog" aria-labelledby="crop-picker-title">
+    <div class="picker-shell">
+      <div class="picker-header">
+        <div>
+          <p class="picker-kicker">Khata</p>
+          <h2 id="crop-picker-title" data-role="picker-title">Choose crop</h2>
+        </div>
+        <button class="dialog-close" type="button" data-action="close-picker" aria-label="Close">✕</button>
+      </div>
+      <p class="picker-hint" data-role="picker-hint"></p>
+      <div class="picker-list" data-role="picker-list" role="listbox"></div>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-shell">
+      <div class="settings-header">
+        <div>
+          <p class="picker-kicker">Khata</p>
+          <h2 id="settings-title" data-role="settings-title">Crop price settings</h2>
+        </div>
+        <button class="dialog-close" type="button" data-action="close-settings" aria-label="Close settings">✕</button>
+      </div>
+      <p class="settings-description" data-role="settings-description"></p>
+      <div class="settings-list" data-role="settings-list"></div>
+      <p class="settings-status" data-role="settings-status" aria-live="polite"></p>
+      <div class="settings-actions">
+        <button class="btn btn-ghost" type="button" data-action="cancel-settings">Cancel</button>
+        <button class="btn btn-primary" type="button" data-action="save-settings">Save settings</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="delete-confirmation" class="confirm-dialog" aria-labelledby="delete-confirmation-title" aria-describedby="delete-confirmation-message">
+    <div class="confirm-dialog-body">
+      <h2 id="delete-confirmation-title" data-role="delete-dialog-title">Delete calculation?</h2>
+      <p id="delete-confirmation-message" data-role="delete-dialog-message"></p>
+      <div class="confirm-dialog-actions">
+        <button class="btn btn-ghost" type="button" data-action="cancel-delete">Cancel</button>
+        <button class="btn btn-danger" type="button" data-action="confirm-delete">Confirm Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="crops.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

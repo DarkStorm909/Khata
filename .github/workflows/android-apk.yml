@@ -1,0 +1,104 @@
+name: Build Khata Android APK
+
+on:
+  push:
+    branches:
+      - arena/b506b731-khata
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Install Capacitor dependencies
+        run: npm ci
+
+      - name: Prepare web assets
+        run: npm run prepare:android
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Generate Android launcher assets
+        run: npm run android:assets
+
+      - name: Sync Android web assets
+        run: npx cap sync android
+
+      - name: Configure Android permissions and version
+        run: node scripts/configure-android.js
+
+      - name: Build installable APK
+        run: cd android && bash ./gradlew assembleDebug --no-daemon
+
+      - name: Validate APK
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          unzip -t "$APK" >/dev/null
+          unzip -p "$APK" assets/public/index.html | grep -q 'data-action="toggle-deleted"'
+          unzip -p "$APK" assets/public/index.html | grep -q 'assets/icon-only.svg'
+          unzip -p "$APK" assets/public/index.html | grep -q 'data-action="play-voice"'
+          unzip -p "$APK" assets/public/app.js | grep -q 'playVoice'
+          unzip -p "$APK" assets/public/index.html | grep -q 'data-action="open-settings"'
+          unzip -p "$APK" assets/public/index.html | grep -q 'data-custom-select'
+          unzip -p "$APK" assets/public/index.html | grep -q 'id="crop-picker"'
+          unzip -p "$APK" assets/public/app.js | grep -q 'khata.crop-rates.v1'
+          if unzip -p "$APK" assets/public/app.js | grep -q 'replaceVoice'; then
+            echo 'Replace voice action is still present' >&2
+            exit 1
+          fi
+          if unzip -p "$APK" assets/public/index.html assets/public/app.js | grep -Eq '<audio[^>]*controls'; then
+            echo 'Native audio controls are still present' >&2
+            exit 1
+          fi
+          unzip -p "$APK" assets/capacitor.config.json | grep -Eq '"adjustMarginsForEdgeToEdge"[[:space:]]*:[[:space:]]*"force"'
+          grep -q 'versionCode 4' android/app/build.gradle
+          grep -q 'versionName "1.3.0"' android/app/build.gradle
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify "$APK"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Khata-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK to GitHub release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/Khata-v1.3.0.apk
+          notes=$'Khata Android APK v1.3.0\n\nInstallable Android build with English and Urdu interfaces, crop calculations, Khata ledger, optional voice recordings, and confirmed reversible deletion with 30-day retention.\n\nThis update adds Settings / ترتیبات for fixed per-crop rates, custom touch-friendly crop and unit selectors, and large Play Voice and Stop controls.\n\nThis is a debug-signed APK for direct installation, not a Play Store release-signed build.\nBuild commit: ${{ github.sha }}'
+          if gh release view v1.3.0 --repo DarkStorm909/Khata >/dev/null 2>&1; then
+            gh release upload v1.3.0 release/Khata-v1.3.0.apk --repo DarkStorm909/Khata --clobber
+          else
+            gh release create v1.3.0 release/Khata-v1.3.0.apk --repo DarkStorm909/Khata --title "Khata Android APK v1.3.0" --notes "$notes" --target "${{ github.sha }}"
+          fi
